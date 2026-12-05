@@ -1182,22 +1182,18 @@ public class DrawingIO
             break;
           case 'Y':
             DrawingPhotoPath photo = DrawingPhotoPath.loadDataStream( version, dis, dx, dy );
-            if ( media_type == MediaInfo.MEDIA_PHOTO ) {
-              if ( media_id == photo.mId ) {
-                todo = false;
-              } else {
-                photo.toDataStream( dos, -1 ); // -1: use photo mScra
-              }
+            if ( media_type == MediaInfo.MEDIA_PHOTO && media_id == photo.mId ) {
+              todo = false;
+            } else {
+              photo.toDataStream( dos, -1 ); // -1: use photo mScra
             }
             break;
           case 'Z':
             DrawingAudioPath audio = DrawingAudioPath.loadDataStream( version, dis, dx, dy );
-            if ( media_type == MediaInfo.MEDIA_AUDIO ) {
-              if ( media_id == audio.mId ) {
-                todo = false;
-              } else {
-                audio.toDataStream( dos, -1 ); // -1: use audio mScrap
-              }
+            if ( media_type == MediaInfo.MEDIA_AUDIO && media_id == audio.mId ) {
+              todo = false;
+            } else {
+              audio.toDataStream( dos, -1 ); // -1: use audio mScrap
             }
             break;
           // case 'W':
@@ -1216,6 +1212,9 @@ public class DrawingIO
           //   break;
           case 'F':
           case 'E':
+            dos.write( what ); // the media point was not found: keep the marker, the rest is copied below
+            todo = false;
+            break;
           default:
             todo = false;
             // TDLog.e( "ERROR " + filename + " bad input (3) " + (int)what );
