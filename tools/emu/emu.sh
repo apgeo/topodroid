@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # emu.sh start|stop|install|grant|status : the one headless emulator TopoDroid lanes share
 source "$(dirname "$0")/env.sh"
-AVD=${AVD:-speleo_api36_pixel7pro}
+AVD=${AVD:-td_api36_phone}
 APK=${APK:-$here/../../build/outputs/apk/debug/topodroid-silexgis-debug.apk}
 PKG=${PKG:-com.topodroid.TDX}  # PKG=com.topodroid.TDX.silexgis for the side-by-side copy
 case "$1" in
