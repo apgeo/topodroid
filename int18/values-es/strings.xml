@@ -380,6 +380,10 @@ debe ajustarlos a sus necesidades./n/n </string>
     <!-- TODO string name="bt_scan_permission_setting">Set BT scan permission ?</string -->
     <string name="discovery_error">Error al buscar dispositivos Bluetooth: %1$s</string>
     <!-- TODO string name="depth_format">Depth %1$.1f</string -->
+    <!-- TODO string name="camera_no_permission">CAMERA permission needed to take photo</string -->
+    <!-- TODO string name="camera_permission_setting">Set CAMERA permission ?</string -->
+    <!-- TODO string name="audio_no_permission">AUDIO permission needed to record audio</string -->
+    <!-- TODO string name="audio_permission_setting">Set AUDIO permission ?</string -->
 
     <string name="error_azimuth_required">Introducir rumbo</string>
     <string name="error_length_required">Introducir Longitud</string>
@@ -604,6 +608,7 @@ debe ajustarlos a sus necesidades./n/n </string>
     <string name="popup_join">Unirse</string>
     <string name="popup_store">Guardar</string>
     <string name="popup_restore">Restaurar</string>
+    <!-- TODO string name="popup_reverse">Reverse</string -->
     <string name="popup_erase_all">Borrar Todo</string>
     <string name="popup_erase_point">Borrar puntos</string>
     <string name="popup_erase_line">Borrar líneas</string>
@@ -615,6 +620,11 @@ debe ajustarlos a sus necesidades./n/n </string>
     <string name="popup_select_shot">Seleccionar tomas</string>
     <string name="popup_select_station">Seleccionar estación</string>
 
+    <!-- TODO string name="popup_color_none">Default color</string -->
+    <!-- TODO string name="popup_color_survey">Color by survey</string -->
+    <!-- TODO string name="popup_color_depth">Color by depth</string -->
+    <!-- TODO string name="popup_color_surface">By surface-depth</string -->
+    <!-- TODO string name="popup_color_distance">By surface-distance</string -->
      <!-- UNUSED string name="popup_cont_none">None</string -->
     <!-- UNUSED string name="popup_cont_start">Start point</string -->
     <!-- UNUSED string name="popup_cont_end">End point</string -->
@@ -1022,6 +1032,12 @@ debe ajustarlos a sus necesidades./n/n </string>
     <!-- UNUSED string name="mode_elevation">Elevation</string -->
     <string name="mode_grid">Cuadrículas</string>
     <string name="mode_fixed">Desplazar objetos</string>
+    <!-- TODO string name="mode_reference">Reference</string -->
+    <!-- TODO string name="mode_axes">Axes only</string -->
+    <!-- TODO string name="mode_names">Names</string -->
+    <!-- TODO string name="mode_endpoints">Endpoints</string -->
+    <!-- TODO string name="mode_surface">Surface</string -->
+    <!-- TODO string name="mode_photo">Photos</string -->
     <string name="mode_scrap">Solo el fragmento actual</string>
     <string name="mode_outline">Solo poligonal</string>
     <string name="mode_scale_ref">Barra de referencia de escala</string>
@@ -1524,6 +1540,8 @@ debe ajustarlos a sus necesidades./n/n </string>
 
   <string name="pref_bulk_export_title">Exportación masiva de datos</string>
  <string name="pref_bulk_export_summary">Exportación masiva de todas las topografías</string>
+  <!-- TODO string name="pref_zip_save_title">ZIP auto-save</string -->
+  <!-- TODO string name="pref_zip_save_summary">Save ZIP whenever survey is closed</string -->
   <string name="pref_export_plot_title">Formato de exportación de croquis</string>
   <string name="pref_export_plot_summary">Formato de exportación de croquis predeterminado</string>
   <string name="pref_export_shots_title">Formato de exportación de datos</string>
@@ -2612,5 +2630,6 @@ debe ajustarlos a sus necesidades./n/n </string>
     <!-- UNUSED string name="help_surface_3d">superficie</string -->
     <string name="help_color_3d">Colores</string>
     <!-- UNUSED string name="help_frame_3d">Cuadrícula</string -->
+    <!-- TODO string name="help_legs">Legs display</string -->
 
 </resources>

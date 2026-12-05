@@ -16,6 +16,7 @@ import com.topodroid.util.TDLog;
 import com.topodroid.util.TDString;
 import com.topodroid.util.TDUtil;
 import com.topodroid.util.TDMath;
+import com.topodroid.types.ExtendType;
 import com.topodroid.TDX.SurveyInfo;
 import com.topodroid.TDX.DataHelper;
 
@@ -31,6 +32,8 @@ import java.util.regex.Pattern;
 
 class ImportParser
 {
+  protected static final int EXTEND_SPLAY = ExtendType.EXTEND_IGNORE;
+
   // final static String EMPTY = "";
   String mName = null;  // survey name
   String mDate = null;  // survey date
@@ -108,7 +111,7 @@ class ImportParser
    */
   ImportParser( boolean apply_declination ) // throws ParserException
   {
-    mDate  = TDUtil.currentDate();
+    mDate  = TDUtil.currentDate(); // TODO parsers should overwrite this
     shots  = new ArrayList<>();
     splays = new ArrayList<>();
     mApplyDeclination = apply_declination;
@@ -134,13 +137,15 @@ class ImportParser
     if ( br == null ) throw new IOException( "null BufferedReader" ); // 20230118 new test
     String line = br.readLine();
     if ( line == null ) return null; // EOF
-    line = line.trim();
     ++mLineCnt;
+    line = line.trim();
     StringBuilder ret = new StringBuilder();
-    while ( line != null && line.endsWith( "\\" ) ) {
-      ret.append( line.replace( '\\', ' ' ) ); // FIXME
+    while ( line.endsWith( "\\" ) ) {
+      ret.append( line, 0, line.length() - 1).append(' ');
       line = br.readLine();
+      if ( line == null ) break;
       ++mLineCnt;
+      line = line.trim();
     }
     if ( line != null ) ret.append( line );
     return ret.toString();
@@ -227,4 +232,24 @@ class ImportParser
     return TDMath.in360( ber );
   }
 
+  /** @return true if the input is a finite number
+   * @param x  input float
+   */
+  protected static boolean isNumber( float x ) 
+  {
+    return ! ( Float.isInfinite(x) || Float.isNaN(x) );
+  }
+
+  /** @return true if the input is a finite number
+   * @param s  input string
+   */
+  protected static boolean isFloat( String s )
+  {
+    try {
+      float f = Float.parseFloat( s );
+      return ! ( Float.isNaN( f ) || Float.isInfinite( f ) );
+    } catch ( NumberFormatException e ) {
+      return false;
+    }
+  }
 }

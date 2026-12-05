@@ -531,7 +531,7 @@ public class TopoGL extends MyActivity
   protected void onStart()
   {
     super.onStart();
-    // TDLog.v("TopoGL on Start");
+    TDLog.v("TopoGL on Start");
     if ( ! TDandroid.canManageExternalStorage( this ) ) {
       TDandroid.requestExternalStorage( this, this );
     }
@@ -576,7 +576,7 @@ public class TopoGL extends MyActivity
   protected void onResume()
   {
     super.onResume();
-    // TDLog.v("TopoGL on Resume");
+    TDLog.v("TopoGL on Resume");
     if ( rendererSet ) {
       glSurfaceView.onResume();
     }
@@ -1016,7 +1016,8 @@ public class TopoGL extends MyActivity
                           // R.string.help_walls_3d,
                           // R.string.help_surface_3d,
                           R.string.help_color_3d,
-                          // R.string.help_frame_3d
+                          // R.string.help_frame_3d,
+                          R.string.help_legs
   };
 
   int BTN_MOVE     = 0;

@@ -1046,6 +1046,17 @@ public class ShotWindow extends MyActivity
     return false;
   }
 
+  private void doCloseWindow()
+  {
+    if ( TDSetting.mExportZipSave ) {
+      TDLog.v("Export ZIP save");
+      ExportZipTask zip_export = new ExportZipTask( this, mApp, null, false, false ); // no toast, no share
+      zip_export.execute();
+    }
+    TopoDroidApp.mShotWindow = null;
+  }
+
+
   private void handleMenu( int pos )
   {
     closeMenu();
@@ -1054,7 +1065,7 @@ public class ShotWindow extends MyActivity
       // TDLog.v(TAG + "Shot activity close");
       // if ( TDSetting.mDataBackup ) TopoDroidApp.doExportDataAsync( getApplicationContext(), TDSetting.mExportShotsFormat, false, false ); // try_save
       // new DataStopTask( mApp, this, mDataDownloader ).immediateExecute(); // 20251217
-      TopoDroidApp.mShotWindow = null;
+      doCloseWindow();
       super.onBackPressed(); // FIXME issue 167
 
     } else if ( p++ == pos ) { // SURVEY ACTIVITY
@@ -1158,51 +1169,6 @@ public class ShotWindow extends MyActivity
     runWithCameraPermission( new Runnable() {
       @Override public void run() { (new ShotPhotoDialog(mActivity, ShotWindow.this, blk_id, blk_name ) ).show(); }
     } );
-  }
-
-  // action waiting for the CAMERA permission result
-  private Runnable mPendingCameraAction = null;
-
-  /** run an action that needs the CAMERA permission, requesting the permission first if necessary
-   * @param action   action to run once the permission is granted
-   * @note used also by ShotNewDialog
-   */
-  void runWithCameraPermission( Runnable action )
-  {
-    if ( TDandroid.hasCameraPermission( this ) ) {
-      action.run();
-    } else {
-      // remember the action and resume it in onRequestPermissionsResult()
-      mPendingCameraAction = action;
-      requestPermissions( new String[] { android.Manifest.permission.CAMERA }, TDRequest.REQUEST_CAMERA_PERMISSION );
-    }
-  }
-
-  /** handle the result of a runtime permission request
-   * @param reqCode  request code
-   * @param perms    requested permissions
-   * @param results  grant results
-   */
-  @Override
-  public void onRequestPermissionsResult( int reqCode, String[] perms, int[] results )
-  {
-    super.onRequestPermissionsResult( reqCode, perms, results );
-    if ( reqCode != TDRequest.REQUEST_CAMERA_PERMISSION ) return;
-
-    Runnable action = mPendingCameraAction;
-    mPendingCameraAction = null;
-
-    if ( results.length > 0 && results[0] == android.content.pm.PackageManager.PERMISSION_GRANTED ) {
-      if ( action != null ) action.run();
-    } else if ( results.length > 0 ) { // an empty result means the request was interrupted
-      if ( ! shouldShowRequestPermissionRationale( android.Manifest.permission.CAMERA ) ) {
-        // permanently denied: the system will no longer show the prompt
-        TDToast.makeWarn( R.string.camera_permission_setting );
-        TDandroid.openAppSettings( this );
-      } else {
-        TDToast.makeWarn( R.string.camera_no_permission );
-      }
-    }
   }
 
   /**
@@ -1357,6 +1323,7 @@ public class ShotWindow extends MyActivity
   void doSplitOrMoveSurvey( long shot_id, String survey )
   {
     long old_sid = TDInstance.sid;
+    String old_survey = TDInstance.survey;
     // long old_id  = shot_id; // mShotId;
     // TDLog.v( TAG + "split survey old: " + old_sid + " " + shot_id + " New: " + ((survey == null)? "null" : survey) );
     if ( TopoDroidApp.mShotWindow != null ) {
@@ -1370,10 +1337,10 @@ public class ShotWindow extends MyActivity
     }
     if ( survey == null ) {
       // TDLog.v( TAG + "split survey " + old_sid + " " + shot_id );
-      TopoDroidApp.mMainActivity.startSplitSurvey( old_sid, shot_id ); // SPLIT SURVEY
+      TopoDroidApp.mMainActivity.startSplitSurvey( old_sid, shot_id, old_survey ); // SPLIT SURVEY
     } else {
       // TDLog.v( TAG + "MOVE survey Old: " + old_sid + " " + shot_id + " New: " + survey );
-      TopoDroidApp.mMainActivity.startMoveSurvey( old_sid, shot_id, survey ); // MOVE SURVEY
+      TopoDroidApp.mMainActivity.startMoveSurvey( old_sid, shot_id, survey, old_survey ); // MOVE SURVEY
       // FIXME 20251205 TODO renumber moved shots inside the target survey
     }
   }
@@ -1946,7 +1913,7 @@ public class ShotWindow extends MyActivity
             TDLog.e( TAG + "null device A");
           }
 	  return;
-        } else if ( k1 < mNrButton1 && b == mButton1[k1++] ) { // BT RESET
+        } else if ( k1 < mNrButton1 && b == mButton1[k1++] ) { // BT RESET - COMMAND
           doBluetooth( b );
 	  return;
         }
@@ -1970,7 +1937,7 @@ public class ShotWindow extends MyActivity
         if ( TDLevel.overBasic ) {
           // mSearch = null; // invalidate search
           DBlock last_blk = mApp_mData.selectLastShotWithFromStation( TDInstance.sid );
-          (new ShotNewDialog( mActivity, mActivity, mApp, this, last_blk, -1L )).show();
+          (new ShotNewDialog( mActivity, this, mApp, this, last_blk, -1L )).show();
         }
       } else if ( k1 < mNrButton1 && b == mButton1[k1++] ) { // AZIMUTH
         if ( TDLevel.overNormal ) {
@@ -3095,7 +3062,7 @@ public class ShotWindow extends MyActivity
       DrawingSurface.clearManagersCache();
       // new DataStopTask( mApp, this, mDataDownloader ).immediateExecute(); // 20251217 
       // if ( TDSetting.mDataBackup ) TopoDroidApp.doExportDataAsync( getApplicationContext(), TDSetting.mExportShotsFormat, false, false ); // try_save
-      TopoDroidApp.mShotWindow = null;
+      doCloseWindow();
       super.onBackPressed();  // FIXME issue 167
     } else if ( doubleBack ) {
       // TDLog.v( TAG + "on back pressed - double back execute");
@@ -3104,7 +3071,7 @@ public class ShotWindow extends MyActivity
       DrawingSurface.clearManagersCache();
       // new DataStopTask( mApp, this, mDataDownloader ).immediateExecute(); // 20251217 
       // if ( TDSetting.mDataBackup ) TopoDroidApp.doExportDataAsync( getApplicationContext(), TDSetting.mExportShotsFormat, false, false ); // try_save
-      TopoDroidApp.mShotWindow = null;
+      doCloseWindow();
       super.onBackPressed(); // FIXME issue 167
     } else {
       // TDLog.v( TAG + "on back pressed - double back post runnable");
@@ -3126,6 +3093,7 @@ public class ShotWindow extends MyActivity
   {
     switch ( code ) {
       // case KeyEvent.KEYCODE_BACK: // HARDWARE BACK (4) issue 167
+      //   doCloseWindow();
       //   onBackPressed();
       //   return true;
       case KeyEvent.KEYCODE_BACK: // HARDWARE BACK (4) // alternative-169
@@ -3585,14 +3553,11 @@ public class ShotWindow extends MyActivity
    */
   void startAudio( AudioInfo audio, DBlock blk )
   {
-    if ( ! TDandroid.hasAudioPermission( this ) ) {
-      // TODO REQUEST_AUDIO_PERMISSION
-    } else {
-      // getAudioIdByItem returns the audio-ID if the block has an audio or a new audio ID - no new audio record is created
-      long audio_id = (audio == null) ? mApp_mData.getAudioIdByItem( TDInstance.sid, blk.mId, MediaInfo.TYPE_SHOT ) : audio.getId();
-      // TDLog.v( TAG + "start audio id " + audio_id + " block " + blk.mId );
-      (new AudioDialog( mActivity, /* this */ null, audio_id, blk, blk.mId, MediaInfo.TYPE_SHOT )).show();
-    }
+    // getAudioIdByItem returns the audio-ID if the block has an audio or a new audio ID - no new audio record is created
+    // the RECORD_AUDIO permission is requested by AudioDialog when the user starts recording
+    long audio_id = (audio == null) ? mApp_mData.getAudioIdByItem( TDInstance.sid, blk.mId, MediaInfo.TYPE_SHOT ) : audio.getId();
+    // TDLog.v( TAG + "start audio id " + audio_id + " block " + blk.mId );
+    (new AudioDialog( mActivity, /* this */ null, audio_id, blk, blk.mId, MediaInfo.TYPE_SHOT )).show();
   }
 
   /** open dialog to recalibrate shots from the given ID onwards

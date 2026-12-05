@@ -42,6 +42,8 @@ public class TDUtil
 
   public static final float DEG2GRAD = 400.0f/360.0f;
   public static final float GRAD2DEG = 360.0f/400.0f;
+  public static final float MIL2DEG  = 360.0f/6400.0f;
+  public static final float RAD2DEG  = TDMath.RAD2DEG;
 
   public static final int DDMMSS = 0;
   public static final int DEGREE = 1;
@@ -100,25 +102,7 @@ public class TDUtil
     return "";
   }
 
-  /** concatenate the missing strings to the string buffer
-   * @param sb   string buffer
-   * @param vals strings array
-   * @param k    start index in the strings array
-   * @note used to parse "team" commands
-   */
-  public static void concatMissings( StringBuffer sb, String[] vals, int k )
-  {
-    if ( k < vals.length ) {
-      for ( ; k<vals.length; ++k ) if ( vals[k].length() > 0 && sb.indexOf( vals[k] ) < 0 ) {
-        sb.append(vals[k]);
-        break;
-      }
-      for (++k; k < vals.length; ++k) {
-        if ( vals[k].length() > 0 && sb.indexOf( vals[k] ) < 0 ) sb.append(" ").append(vals[k]);
-      }
-      sb.append(" ");
-    }
-  }
+  
 
   /** @return the inpuy string with special characters replaced
    *          N.B. empty string is ok

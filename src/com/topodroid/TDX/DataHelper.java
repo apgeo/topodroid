@@ -5653,7 +5653,7 @@ public class DataHelper extends DataSetObservable
   // ----------------------------------------------------------------------
   // CONFIG DATA
 
-  String getValue( String key )
+  public String getValue( String key )
   {
     if ( myDB == null ) {
       // TDLog.e( "Data Helper::getValue null DB");
@@ -5681,7 +5681,7 @@ public class DataHelper extends DataSetObservable
     return value;
   }
 
-  void setValue( String key, String value )
+  public void setValue( String key, String value )
   {
     if ( myDB == null ) {
       // TDLog.e( "Data Helper::setValue null DB");
@@ -8200,7 +8200,7 @@ public class DataHelper extends DataSetObservable
             +   " extend INTEGER, " // LEFT VERT RIGHT IGNORE etc.
             +   " flag INTEGER, "   // NONE DUPLICATE SURFACE COMMENTED etc.
             +   " leg INTEGER, "    // MAIN SEC SPLAY XSPLAY BACK ... @see LegType
-            +   " status INTEGER, " // NORMAL DELETED OVERSHOOT
+            +   " status INTEGER, " // 0: NORMAL 1: DELETED, 2: OVERSHOOT, 3: CHECK, 4: BLUNDER
             +   " comment TEXT, "
             +   " type INTEGER, "     // DISTOX MANUAL
             +   " millis INTEGER, "   // timestamp [s]
@@ -8252,7 +8252,7 @@ public class DataHelper extends DataSetObservable
             + " ( surveyId INTEGER, " 
             +   " name TEXT, "          // PRIMARY KEY
             +   " comment TEXT, "
-            +   " flag INTEGER default 0, "
+            +   " flag INTEGER default 0, " // 0: NONE (temporary), 1: fixed, 2: painted, 
             +   " presentation TEXT default NIL, "
             +   " code TEXT default NIL, "      // geo-morphology code(s)
             +   " photoId INTEGER default 0 "

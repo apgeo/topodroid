@@ -352,6 +352,10 @@
     <!-- TODO string name="bt_scan_permission_setting">Set BT scan permission ?</string -->
   <string name="discovery_error">Fehler bei Bluetooth-Suche: %1$s</string>
     <!-- TODO string name="depth_format">Depth %1$.1f</string -->
+    <!-- TODO string name="camera_no_permission">CAMERA permission needed to take photo</string -->
+    <!-- TODO string name="camera_permission_setting">Set CAMERA permission ?</string -->
+    <!-- TODO string name="audio_no_permission">AUDIO permission needed to record audio</string -->
+    <!-- TODO string name="audio_permission_setting">Set AUDIO permission ?</string -->
 
   <string name="error_azimuth_required">Azimut erforderlich</string>
   <string name="error_length_required">Länge erforderlich</string>
@@ -566,6 +570,7 @@
   <string name="popup_join">Verbinden</string>
   <string name="popup_store">Speichern</string>
   <string name="popup_restore">Laden</string>
+    <!-- TODO string name="popup_reverse">Reverse</string -->
   <string name="popup_erase_all">Alles löschen</string>
   <string name="popup_erase_point">Punkte löschen</string>
   <string name="popup_erase_line">Linien löschen</string>
@@ -576,6 +581,11 @@
   <string name="popup_select_area">Flächen auswählen</string>
   <string name="popup_select_shot">Messzügen auswählen</string>
   <string name="popup_select_station">Messpunkte auswählen</string>
+    <!-- TODO string name="popup_color_none">Default color</string -->
+    <!-- TODO string name="popup_color_survey">Color by survey</string -->
+    <!-- TODO string name="popup_color_depth">Color by depth</string -->
+    <!-- TODO string name="popup_color_surface">By surface-depth</string -->
+    <!-- TODO string name="popup_color_distance">By surface-distance</string -->
   <!-- UNUSED string name="popup_cont_none">Keine</string -->
   <!-- UNUSED string name="popup_cont_start">Nur am Startpunkt</string -->
   <!-- UNUSED string name="popup_cont_end">nur am Endpunkt</string -->
@@ -958,6 +968,12 @@
   <!-- UNUSED string name="mode_elevation">Elevation</string -->
   <string name="mode_grid">Gitter</string>
   <string name="mode_fixed">Fester Rahmen</string>
+    <!-- TODO string name="mode_reference">Reference</string -->
+    <!-- TODO string name="mode_axes">Axes only</string -->
+    <!-- TODO string name="mode_names">Names</string -->
+    <!-- TODO string name="mode_endpoints">Endpoints</string -->
+    <!-- TODO string name="mode_surface">Surface</string -->
+    <!-- TODO string name="mode_photo">Photos</string -->
   <string name="mode_scrap">Nur aktuelle Skizze</string>
   <string name="mode_outline">Nur Umriss</string>
   <string name="mode_scale_ref">Massstab</string>
@@ -1431,6 +1447,8 @@
   <!-- UNUSED string name="pref_tcsx">Export cSurvey-1.20 transfer-csx</string -->
   <string name="pref_bulk_export_title">Mehrfachexport</string>
   <string name="pref_bulk_export_summary">Mehrfachexport von allen Vermessungen</string>
+  <!-- TODO string name="pref_zip_save_title">ZIP auto-save</string -->
+  <!-- TODO string name="pref_zip_save_summary">Save ZIP whenever survey is closed</string -->
   <string name="pref_export_plot_title">Exportformat für Skizzen</string>
   <string name="pref_export_plot_summary">Standardexportformat für Skizzen</string>
   <string name="pref_export_shots_title">Exportformat für Daten</string>
@@ -2421,4 +2439,5 @@
   <!-- UNUSED string name="help_surface_3d">Terrain</string -->
   <string name="help_color_3d">Farben</string>
   <!-- UNUSED string name="help_frame_3d">Rahmen</string -->
+    <!-- TODO string name="help_legs">Legs display</string -->
 </resources>

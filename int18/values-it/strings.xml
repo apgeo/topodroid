@@ -377,6 +377,10 @@
     <!-- TODO string name="bt_scan_permission_setting">Set BT scan permission ?</string -->
     <string name="discovery_error">Errore individuazione BT: %1$s</string>
     <string name="depth_format">Profondita\' %1$.1f</string>
+    <!-- TODO string name="camera_no_permission">CAMERA permission needed to take photo</string -->
+    <!-- TODO string name="camera_permission_setting">Set CAMERA permission ?</string -->
+    <!-- TODO string name="audio_no_permission">AUDIO permission needed to record audio</string -->
+    <!-- TODO string name="audio_permission_setting">Set AUDIO permission ?</string -->
 
     <string name="error_azimuth_required">Azimuth mancante</string>
     <string name="error_length_required">Lunghezza mancante</string>
@@ -603,6 +607,7 @@
     <string name="popup_store">Salva</string>
     <string name="popup_restore">Riprendi</string>
 
+    <!-- TODO string name="popup_reverse">Reverse</string -->
     <string name="popup_erase_all">Cancella tutto</string>
     <string name="popup_erase_point">Cancella punti</string>
     <string name="popup_erase_line">Cancella linee</string>
@@ -615,6 +620,11 @@
     <string name="popup_select_shot">Seleziona tiri</string>
     <string name="popup_select_station">Seleziona caposaldi</string>
 
+    <!-- TODO string name="popup_color_none">Default color</string -->
+    <!-- TODO string name="popup_color_survey">Color by survey</string -->
+    <!-- TODO string name="popup_color_depth">Color by depth</string -->
+    <!-- TODO string name="popup_color_surface">By surface-depth</string -->
+    <!-- TODO string name="popup_color_distance">By surface-distance</string -->
     <!-- UNUSED string name="popup_cont_none">Nessuno</string -->
     <!-- UNUSED string name="popup_cont_start">Punto inizio</string -->
     <!-- UNUSED string name="popup_cont_end">Punto fine</string -->
@@ -1011,6 +1021,12 @@
     <!-- UNUSED string name="mode_elevation">Elevation</string -->
     <string name="mode_grid">Griglia</string>
     <string name="mode_fixed">[ Bloccati ]</string>
+    <!-- TODO string name="mode_reference">Reference</string -->
+    <!-- TODO string name="mode_axes">Axes only</string -->
+    <!-- TODO string name="mode_names">Names</string -->
+    <!-- TODO string name="mode_endpoints">Endpoints</string -->
+    <!-- TODO string name="mode_surface">Surface</string -->
+    <!-- TODO string name="mode_photo">Photos</string -->
     <string name="mode_scrap">Solo scrap attivo</string>
     <string name="mode_outline">Solo contorno</string>
     <string name="mode_scale_ref">Scala barra di riferimento</string>
@@ -1520,6 +1536,8 @@
 
   <string name="pref_bulk_export_title">Esportazione blocco di dati</string>
   <string name="pref_bulk_export_summary">Esportazione blocco dati di tutti i rilievi</string>
+  <!-- TODO string name="pref_zip_save_title">ZIP auto-save</string -->
+  <!-- TODO string name="pref_zip_save_summary">Save ZIP whenever survey is closed</string -->
   <string name="pref_export_plot_title">Formato export schizzi</string>
   <string name="pref_export_plot_summary">Formato export schizzi di default</string>
   <string name="pref_export_shots_title">Formato export dati</string>
@@ -2578,5 +2596,6 @@
     <!-- UNUSED string name="help_surface_3d">Terreno</string -->
     <string name="help_color_3d">Colori</string>
     <!-- UNUSED string name="help_frame_3d">Cornice</string -->
+    <!-- TODO string name="help_legs">Legs display</string -->
 
 </resources>

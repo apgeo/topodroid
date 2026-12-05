@@ -22,6 +22,9 @@
  *   Track file (OziExplorer)
  *   DXF
  *   CSV
+ *
+ * mod HB HBTc Therion comment
+ *
  */
 package com.topodroid.TDX;
 
@@ -56,7 +59,7 @@ import com.topodroid.types.ExtendType;
 import com.topodroid.types.PlotType;
 import com.topodroid.types.TDStatus;
 import com.topodroid.packetX.MemoryData;
-// import com.topodroid.types.StationFlag;
+// import com.topodroid.types.StationType;
 import com.topodroid.io.shp.ShpUtil;
 
 import android.os.ParcelFileDescriptor;
@@ -1245,10 +1248,11 @@ public class TDExporter
    * @param ul    length unit factor
    * @param ua    angle unit factor
    */
-  static private void writeThLeg( PrintWriter pw, AverageLeg leg, float ul, float ua )
+  static private void writeThLeg( PrintWriter pw, AverageLeg leg, DBlock blk, float ul, float ua )
   {
-    pw.format(Locale.US, "%.2f %.1f %.1f\n", leg.length() * ul, leg.bearing() * ua, leg.clino() * ua );
+    pw.format(Locale.US, "%.2f %.1f %.1f", leg.length() * ul, leg.bearing() * ua, leg.clino() * ua );
     leg.reset();
+    endLineWithThComment( pw, blk.mComment );
   }
 
   /** write the extend of a splay
@@ -1328,6 +1332,15 @@ public class TDExporter
       pw.format("#   %s %s ", from, to );
     } else {
       pw.format("    %s %s ", from, to );
+    }
+  }
+
+  static private void endLineWithThComment( PrintWriter pw, String comment )
+  {
+    if ( TDString.isNullOrEmpty( comment ) ) {
+      pw.format( "\n" );
+    } else {
+      pw.format( " # \"%s\"\n", comment );
     }
   }
 
@@ -1440,6 +1453,22 @@ public class TDExporter
         pw.format("    # %s \n", info.comment );
       }
       pw.format("\n");
+      
+      String notepath = TDPath.getNoteFile( info.name + ".txt" );
+      boolean end_comment = false;
+      BufferedReader br = null;
+      try {
+        if ( ( br = TDFile.getTopoDroidFileReader( notepath ) ) != null ) {
+          pw.format("comment\n");
+          end_comment = true;
+          String note_line;
+          while ( ( note_line = br.readLine() ) != null ) pw.format("%s\n", note_line );
+        }
+      } catch ( IOException e ) { // nothing
+      } finally {
+        try { if ( br != null ) br.close(); } catch ( IOException e ) { }
+        if ( end_comment ) pw.format("endcomment\n");
+      }
 
       if ( c_list.size() > 0 ) {
         pw.format("# calibration-check\n");
@@ -1508,10 +1537,10 @@ public class TDExporter
         StringBuilder sb_fixed   = new StringBuilder();
         StringBuilder sb_painted = new StringBuilder();
         for ( StationInfo station : stations ) {
-          if ( station.mFlag.isFixed() ) { 
+          if ( station.isTypeFixed() ) { 
             sb_fixed.append(" ");
             sb_fixed.append( station.mName );
-          } else if ( station.mFlag.isPainted() ) {
+          } else if ( station.isTypePainted() ) {
             sb_painted.append(" ");
             sb_painted.append( station.mName );
           }
@@ -1559,7 +1588,7 @@ public class TDExporter
             }
           } else { // only TO station
             if ( leg.mCnt > 0 && ref_item != null ) {
-              writeThLeg( pw, leg, ul, ua );
+              writeThLeg( pw, leg, ref_item, ul, ua );
               if ( duplicate ) {
                 pw.format(therion_flags_not_duplicate);
                 duplicate = false;
@@ -1570,9 +1599,6 @@ public class TDExporter
               }
               ref_item = null; 
             }
-            if ( item.mComment != null && item.mComment.length() > 0 ) {
-              pw.format("  # %s\n", item.mComment );
-            }
             int tmp = writeSplayExtend( pw, item, splay_extend, extend );
             if ( tmp == 0 ) {
               splay_extend = false;
@@ -1582,12 +1608,13 @@ public class TDExporter
             }
 
             writeThStations( pw, ( item.isXSplay() ? "-" : "." ), to, item.isCommented() );
-            pw.format(Locale.US, "%.2f %.1f %.1f\n", item.mLength * ul, item.mBearing * ua, item.mClino * ua );
+            pw.format(Locale.US, "%.2f %.1f %.1f", item.mLength * ul, item.mBearing * ua, item.mClino * ua );
+            endLineWithThComment( pw, item.mComment );
           }
         } else { // with FROM station
           if ( TDString.isNullOrEmpty( to ) ) { // splay shot
             if ( leg.mCnt > 0 && ref_item != null ) { // finish writing previous leg shot
-              writeThLeg( pw, leg, ul, ua );
+              writeThLeg( pw, leg, ref_item, ul, ua );
               if ( duplicate ) {
                 pw.format(therion_flags_not_duplicate);
                 duplicate = false;
@@ -1603,9 +1630,7 @@ public class TDExporter
               }
               ref_item = null; 
             }
-            if ( item.mComment != null && item.mComment.length() > 0 ) {
-              pw.format("  # %s\n", item.mComment );
-            }
+
             int tmp = writeSplayExtend( pw, item, splay_extend, extend );
             if ( tmp == 0 ) {
               splay_extend = false;
@@ -1616,10 +1641,11 @@ public class TDExporter
             }
             
             writeThStations( pw, from, ( item.isXSplay() ? "-" : "." ), item.isCommented() );
-            pw.format(Locale.US, "%.2f %.1f %.1f\n", item.mLength * ul, item.mBearing * ua, item.mClino * ua );
+            pw.format(Locale.US, "%.2f %.1f %.1f", item.mLength * ul, item.mBearing * ua, item.mClino * ua );
+            endLineWithThComment( pw, item.mComment );
           } else { // with both FROM and TO stations
             if ( leg.mCnt > 0 && ref_item != null ) {
-              writeThLeg( pw, leg, ul, ua );
+              writeThLeg( pw, leg, ref_item, ul, ua );
               if ( duplicate ) {
                 pw.format(therion_flags_not_duplicate);
                 duplicate = false;
@@ -1665,7 +1691,7 @@ public class TDExporter
               //   extend_ratio = 100;
               //   pw.format("    extend %d\n", extend_ratio );
               // }
-	      splay_extend = true;
+	          splay_extend = true;
             } else {
 
             }
@@ -1680,9 +1706,7 @@ public class TDExporter
             //   pw.format(therion_flags_duplicate);
             //   duplicate = true;
             }
-            if ( item.mComment != null && item.mComment.length() > 0 ) {
-              pw.format("  # %s\n", item.mComment );
-            }
+
             writeThStations( pw, from, to, item.isCommented() );
             leg.set( item.mLength, item.mBearing, item.mClino );
           }
@@ -1690,7 +1714,7 @@ public class TDExporter
         // pw.format(Locale.US, "%.2f %.1f %.1f\n", item.mLength * ul, item.mBearing * ua, item.mClino * ua );
       }
       if ( leg.mCnt > 0 && ref_item != null ) {
-        writeThLeg( pw, leg, ul, ua );
+        writeThLeg( pw, leg, ref_item, ul, ua );
         if ( duplicate ) {
           pw.format(therion_flags_not_duplicate);
           // duplicate = false;
@@ -2435,9 +2459,9 @@ public class TDExporter
         pw.format(Locale.US, "# station%c comment%c flag%c%s", sep, sep, sep, newline );
         for ( StationInfo station : stations ) {
           pw.format(Locale.US, "%s%c \"%s\"%c", station.mName, sep, station.mComment, sep );
-          if ( station.mFlag.isFixed() ) {
+          if ( station.isTypeFixed() ) {
             pw.format("F");
-          } else if ( station.mFlag.isPainted() ) {
+          } else if ( station.isTypePainted() ) {
             pw.format("P");
           }
           //station.mPresentation
@@ -2506,7 +2530,7 @@ public class TDExporter
   //       // skip splays too close to shot direction // FIXME setting
   //       // this test aims to use only splays that are "orthogonal" to the shot
   //       if ( TDSetting.mOrthogonalLRUD ) {
-  //         float cbb1 = sc*sc0*(sb*sb0 + cb*cb0) + cc*cc0; // cosine of angle between block and item
+  //         float cbb1 = cc*cc0*(sb*sb0 + cb*cb0) + sc*sc0; // cosine of angle between block and item
   //         if ( Math.abs( cbb1 ) > TDSetting.mOrthogonalLRUDCosine ) continue; 
   //       }
   // 
@@ -2576,7 +2600,7 @@ public class TDExporter
           //       [1] LR must be almost horizontal: |clino| < threshold
           //       [2] UD must be vertical: |clino| > threshold
           if ( TDSetting.mOrthogonalLRUD ) {
-            float cbb1 = sc*sc0*(sb*sb0 + cb*cb0) + cc*cc0; // cosine of angle between block and item
+            float cbb1 = cc*cc0*(sb*sb0 + cb*cb0) + sc*sc0; // cosine of angle between block and item
             if ( Math.abs( cbb1 ) > TDSetting.mOrthogonalLRUDCosine ) continue; 
           }
 
@@ -2621,7 +2645,7 @@ public class TDExporter
           //       [1] LR must be almost horizontal: |clino| < threshold
           //       [2] UD must be vertical: |clino| > threshold
           if ( TDSetting.mOrthogonalLRUD ) {
-            float cbb1 = sc*sc0*(sb*sb0 + cb*cb0) + cc*cc0; // cosine of angle between block and item
+            float cbb1 = cc*cc0*(sb*sb0 + cb*cb0) + sc*sc0; // cosine of angle between block and item
             if ( Math.abs( cbb1 ) > TDSetting.mOrthogonalLRUDCosine ) continue; 
           }
           float z1 = len * sc;
