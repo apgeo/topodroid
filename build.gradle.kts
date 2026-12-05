@@ -6,7 +6,7 @@ plugins {
 }
 
 // Override with -PtopodroidDir=/path/to/clone (or a worktree of it).
-val td = file((findProperty("topodroidDir") as String?) ?: "/home/devuser1/projects/topodroid")
+val td = file((findProperty("topodroidDir") as String?) ?: "/home/devuser1/projects/topodroid_general")
 
 // -PsideBySide=true builds a copy that installs next to the Play Store TopoDroid on one phone:
 // its own application id, its own file-provider authority (two installed apps may not share one)

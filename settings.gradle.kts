@@ -12,4 +12,4 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "topodroid-silexgis"
+rootProject.name = "topodroid-general"
