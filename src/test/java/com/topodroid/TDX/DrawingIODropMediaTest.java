@@ -114,4 +114,21 @@ public class DrawingIODropMediaTest
     assertEquals( "[audio 8]", readMedia( tdr ).toString() );
     assertFalse( "temporary file left behind", new File( tdr.getPath() + "_x" ).exists() );
   }
+
+  // a sketch with a tail after the items: 'F', then other records, then 'E'
+  @Test public void theEndOfItemsMarkerIsKeptAsItWas() throws IOException
+  {
+    File tdr = new File( tmp.getRoot(), "Buca dell'Esempio-3p.tdr" );
+    try ( DataOutputStream dos = new DataOutputStream( new FileOutputStream( tdr ) ) ) {
+      dos.write( 'V' );
+      dos.writeInt( TDVersion.VERSION_TDR );
+      audio( 8 ).toDataStream( dos, -1 );
+      dos.write( 'F' );
+      dos.write( new byte[] { 1, 2, 3, 4, 5 } ); // invented tail bytes, copied as they are
+      dos.write( 'E' );
+    }
+    byte[] before = Files.readAllBytes( tdr.toPath() );
+    assertTrue( DrawingIO.changeTdrFileDropMedia( tdr.getPath(), MediaInfo.MEDIA_PHOTO, 7 ) );
+    assertArrayEquals( "file changed", before, Files.readAllBytes( tdr.toPath() ) );
+  }
 }
