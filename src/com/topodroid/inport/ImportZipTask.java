@@ -61,6 +61,19 @@ public class ImportZipTask extends ImportTask
       return (long)archiver.unArchive( app, TDPath.getZipFile( filename ), /* name, */ mForce );
     } else {
       long ret = -1L;
+      try { // check the manifest of this archive first, as MainWindow.importOneZip does
+        fis = TDsafUri.docFileInputStream( pfd ); // super.fis
+        ret = (long)Archiver.getOkManifest( app, fis );
+        fis.close();
+      } catch ( IOException e ) {
+        TDLog.e("Error " + e.getMessage() );
+      } finally {
+        TDsafUri.closeFileDescriptor( pfd );
+      }
+      if ( ret < 0 ) return ret;
+      pfd = TDsafUri.docReadFileDescriptor( mUri );
+      if ( pfd == null ) return -7L;
+      ret = -1L;
       try {
         fis = TDsafUri.docFileInputStream( pfd ); // super.fis
         ret = (long)Archiver.unArchive( app, fis );

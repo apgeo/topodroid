@@ -873,6 +873,7 @@ public class Archiver
     int ok_manifest = ERR_UNKNOWN;
     ZipEntry ze;
     // mManifestPath = null;
+    mManifestSurveyname = null; // set only by a successful check
     boolean missing = true; // missing manifest
     try {
       ZipInputStream zin = new ZipInputStream( fis );
@@ -894,7 +895,10 @@ public class Archiver
             TDLog.e( "ZIP manifest: \"" + ze.getName() + "\" size " + size );
           }
           // TDFile.deleteFile( pathname );
-          if ( ok_manifest < 0 ) return ok_manifest;
+          if ( ok_manifest < 0 ) {
+            mManifestSurveyname = null; // may hold the name of an existing survey
+            return ok_manifest;
+          }
           // TDLog.Log( TDLog.LOG_ZIP, "un-archive manifest " + ok_manifest );
           break;
         }
@@ -924,6 +928,7 @@ public class Archiver
     String pathname;
     ZipEntry ze;
     DataHelper app_data = TopoDroidApp.mData;
+    if ( TDString.isNullOrEmpty( mManifestSurveyname ) ) return ERR_MF_MISS; // manifest not checked
     TDPath.setSurveyPaths( mManifestSurveyname );
 
     try {
@@ -1005,6 +1010,7 @@ public class Archiver
       TDLog.e( "ZIP 8 IO error " + e.getMessage() );
     } finally {
       TDPath.setSurveyPaths( null );
+      mManifestSurveyname = null; // the next archive must have its manifest checked again
     }
     if ( ok_manifest < 0 ) { // delete survey folder
       TDLog.e("TODO manifest result " + ok_manifest );
