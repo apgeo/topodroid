@@ -28,7 +28,8 @@ import org.junit.rules.TemporaryFolder;
 // (DrawingIO.changeTdrFileDropMedia). The item format of the .tdr changed several times: lines got
 // "l-side" (602055) and "scale" (604088), areas "scale" (604096) and "options" (604098), photo points
 // the geocode and the picture (602067). A sketch last saved by an older TopoDroid must come out of the
-// rewrite as a file the sketch loader reads to the end, with every item except the dropped photo.
+// rewrite as a file the sketch loader reads to the end, with every item except the dropped photo, and
+// with the values the items had (l-side, level, scale, outline, control points, area count, picture).
 //
 // The fixture is an invented sketch, written here field by field in the format of the given version,
 // and read back with the app's sketch loader (DrawingIO.doLoadDataInputStream).
@@ -39,27 +40,32 @@ public class DrawingIODropMediaOldVersionTest
 
   // ---------------------------------------------------------------- fixture: one item per record type
 
-  private static void writePoints( DataOutputStream dos, float[] xy ) throws IOException
+  // a point is x, y, or x, y, x1, y1, x2, y2 with its two control points
+  private static float[] p( float... c ) { return c; }
+
+  private static void writePoints( DataOutputStream dos, float[][] pts ) throws IOException
   {
-    dos.writeInt( xy.length / 2 );
-    for ( int k = 0; k < xy.length; k += 2 ) {
-      dos.writeFloat( xy[k] ); dos.writeFloat( xy[k+1] ); dos.write( 0 ); // no control points
+    dos.writeInt( pts.length );
+    for ( float[] pt : pts ) {
+      dos.writeFloat( pt[0] ); dos.writeFloat( pt[1] );
+      dos.write( ( pt.length == 6 )? 1 : 0 );
+      if ( pt.length == 6 ) for ( int k = 2; k < 6; ++k ) dos.writeFloat( pt[k] );
     }
   }
 
-  private static void writeLine( DataOutputStream dos, int v, String name, float... xy ) throws IOException
+  private static void writeLine( DataOutputStream dos, int v, String name, boolean closed, float[]... pts ) throws IOException
   {
     dos.write( 'L' );
     dos.writeUTF( name ); dos.writeUTF( "" );          // th-name, group
-    dos.write( 0 ); dos.write( 0 ); dos.writeInt( 1 ); // closed, reversed, outline
+    dos.write( closed ? 1 : 0 ); dos.write( 0 ); dos.writeInt( 1 ); // closed, reversed, outline
     if ( v >= 602055 ) dos.writeInt( 3 );              // l-side
     dos.writeInt( 2 ); dos.writeInt( 0 );              // level, scrap
     if ( v >= 604088 ) dos.writeInt( 1 );              // scale
     dos.writeUTF( "" );                                // options
-    writePoints( dos, xy );
+    writePoints( dos, pts );
   }
 
-  private static void writeArea( DataOutputStream dos, int v, String name, float... xy ) throws IOException
+  private static void writeArea( DataOutputStream dos, int v, String name, float[]... pts ) throws IOException
   {
     dos.write( 'A' );
     dos.writeUTF( name ); dos.writeUTF( "" ); dos.writeUTF( "a" ); // th-name, group, prefix
@@ -67,7 +73,7 @@ public class DrawingIODropMediaOldVersionTest
     dos.writeInt( 2 ); dos.writeInt( 0 );                          // level, scrap
     if ( v >= 604096 ) dos.writeInt( 1 );                          // scale
     if ( v >= 604098 ) dos.writeUTF( "" );                         // options
-    writePoints( dos, xy );
+    writePoints( dos, pts );
   }
 
   private static void writePoint( DataOutputStream dos, String name ) throws IOException
@@ -137,10 +143,29 @@ public class DrawingIODropMediaOldVersionTest
     dos.writeInt( (int)PlotType.PLOT_NULL );                       // no x-section
   }
 
-  // an invented plan in the item format of tdr version v: photo 7 has drawing before and after it
-  private File writeSketch( int v ) throws IOException { return writeSketch( v, -1 ); }
+  private static void writePlotInfo( DataOutputStream dos, boolean tag ) throws IOException
+  {
+    if ( tag ) dos.write( 'D' );
+    dos.writeFloat( 1 ); dos.writeFloat( 2 ); dos.writeFloat( 30 ); dos.writeFloat( 0 ); dos.writeFloat( 0 ); // offsets, azimuth, clino, intercept
+    dos.writeUTF( "0" ); dos.writeUTF( "" ); dos.writeUTF( "" ); dos.writeUTF( "" );                          // start, view, hide, nick
+  }
 
-  private File writeSketch( int v, int bad_record ) throws IOException
+  private int mTail; // where the items of the last written sketch end
+
+  // an invented plan in the item format of tdr version v: photo 7 has drawing before and after it
+  private File writeSketch( int v ) throws IOException { return writeSketch( v, -1, 'F' ); }
+
+  static final int NO_END = -1; // nothing follows the items
+  static final int NO_TAG = -2; // the plot info without its 'D', and the station names
+
+  // bad_record: a record code no reader knows, put among the items (-1: none)
+  // end: what follows the items:
+  //      'F'     the station names and 'E' (a sketch as it is saved, before the plot info was added)
+  //      'D'     the plot info, the station names and 'E': a sketch that lost its 'F' in a photo delete
+  //      NO_TAG  the same without the 'D' byte: a sketch that lost 'F' and 'D' in two photo deletes
+  //      NO_END  nothing: a file that ends after its last item
+  //      other   that byte only, as the last byte of the file
+  private File writeSketch( int v, int bad_record, int end ) throws IOException
   {
     File file = new File( tmp.getRoot(), "Pestera Inventata-1p.tdr" );
     try ( DataOutputStream dos = new DataOutputStream( new FileOutputStream( file ) ) ) {
@@ -150,32 +175,56 @@ public class DrawingIODropMediaOldVersionTest
       dos.write( 'I' );
       dos.writeFloat( 0 ); dos.writeFloat( 0 ); dos.writeFloat( 100 ); dos.writeFloat( 100 ); dos.writeInt( 0 );
       dos.write( 'N' ); dos.writeInt( 0 );
-      writeLine( dos, v, "wall", 1, 2, 3, 4, 5, 6 );
+      writeLine( dos, v, "wall", false, p( 1, 2 ), p( 3, 4 ), p( 5, 6 ) );
       writeAudio( dos, 8 );
-      writeArea( dos, v, "water", 1, 1, 9, 1, 9, 9 );
+      writeArea( dos, v, "water", p( 1, 1 ), p( 9, 1 ), p( 9, 9 ) );
       writePhoto( dos, v, 7, false );
       writeLabel( dos, "sala inventata" );
-      writeLine( dos, v, "pit", 7, 8, 9, 10 );
+      writeLine( dos, v, "pit", false, p( 7, 8 ), p( 9, 10 ) );
+      writeLine( dos, v, "border", true, p( 20, 20 ), p( 30, 20, 22, 18, 28, 18 ), p( 25, 30 ) ); // closed, with a Bezier point
       if ( bad_record >= 0 ) dos.write( bad_record );
       writePhoto( dos, v, 9, true );
       writePoint( dos, "stalagmite" );
       writeSpecial( dos );
       writeUserStation( dos, "1" );
-      dos.write( 'F' );
-      writeStationName( dos, "0" );
-      writeStationName( dos, "1" );
-      dos.write( 'E' );
+      mTail = dos.size();
+      if ( end == 'F' || end == 'D' || end == NO_TAG ) {
+        if ( end == 'F' ) dos.write( 'F' ); else writePlotInfo( dos, end == 'D' );
+        writeStationName( dos, "0" );
+        writeStationName( dos, "1" );
+        dos.write( 'E' );
+      } else if ( end != NO_END ) {
+        dos.write( end );
+      }
     }
     return file;
   }
 
-  private static String sketch( int v, boolean with_photo_7 )
+  // what the loader must list for the sketch of version v; a field that version v did not have has its default
+  private static String line( int v, String points )
   {
-    return "[line wall 3pt to 5.0 6.0, audio 8, area water 3pt to 9.0 9.0, "
-         + ( with_photo_7 ? "photo 7, " : "" )
-         + "label sala inventata, line pit 2pt to 9.0 10.0, photo 9, "
-         + ( v >= 602067 ? "picture 9, " : "" )
-         + "point stalagmite, special, user station 1, station 0, station 1]";
+    return "line " + points + " l-side " + ( v >= 602055 ? 3 : -1 ) + " level 2 scale " + ( v >= 604088 ? 1 : 0 ) + " outline 1";
+  }
+
+  private static String area( int v, String points )
+  {
+    return "area " + points + " count 4 level 2 scale " + ( v >= 604096 ? 1 : 0 );
+  }
+
+  private static String photo( int v, int id ) { return "photo " + id + " code " + ( v >= 602067 ? "inv" : "-" ); }
+
+  private static String sketch( int v, boolean with_photo_7 ) { return sketch( v, with_photo_7, 'F' ); }
+
+  // the loader reads the station names only after 'F'
+  private static String sketch( int v, boolean with_photo_7, int end )
+  {
+    return "[" + line( v, "wall 3pt to 5.0 6.0" ) + ", audio 8, " + area( v, "water 3pt to 9.0 9.0" ) + ", "
+         + ( with_photo_7 ? photo( v, 7 ) + ", " : "" )
+         + "label sala inventata, " + line( v, "pit 2pt to 9.0 10.0" ) + ", "
+         + line( v, "border 3pt closed cp 22.0 18.0 28.0 18.0 to 25.0 30.0" ) + ", " + photo( v, 9 ) + ", "
+         + ( v >= 602067 ? "picture 9 at 12.0 22.0 size 1.5, " : "" )
+         + "point stalagmite, special, user station 1"
+         + ( end == 'F' ? ", station 0, station 1" : "" ) + "]";
   }
 
   // ---------------------------------------------------------------- reading back with the sketch loader
@@ -192,14 +241,28 @@ public class DrawingIODropMediaOldVersionTest
   {
     if ( p instanceof DrawingLinePath ) {
       DrawingLinePath l = (DrawingLinePath)p;
-      return "line " + symbol( l.mOptions ) + " " + l.size() + "pt to " + l.mLast.x + " " + l.mLast.y;
+      StringBuilder sb = new StringBuilder( "line " + symbol( l.mOptions ) + " " + l.size() + "pt" );
+      if ( l.isClosed() ) sb.append( " closed" );
+      for ( LinePoint pt = l.mFirst; pt != null; pt = pt.mNext ) {
+        if ( pt.has_cp ) sb.append( " cp " + pt.x1 + " " + pt.y1 + " " + pt.x2 + " " + pt.y2 );
+      }
+      sb.append( " to " + l.mLast.x + " " + l.mLast.y );
+      sb.append( " l-side " + l.getLSide() + " level " + l.mLevel + " scale " + l.mScale + " outline " + l.mOutline );
+      return sb.toString();
     }
     if ( p instanceof DrawingAreaPath ) {
       DrawingAreaPath a = (DrawingAreaPath)p;
-      return "area " + symbol( a.mOptions ) + " " + a.size() + "pt to " + a.mLast.x + " " + a.mLast.y;
+      return "area " + symbol( a.mOptions ) + " " + a.size() + "pt to " + a.mLast.x + " " + a.mLast.y
+           + " count " + a.mAreaCnt + " level " + a.mLevel + " scale " + a.mScale;
     }
-    if ( p instanceof DrawingPhotoPath )   return "photo " + ((DrawingPhotoPath)p).mId;
-    if ( p instanceof DrawingPicturePath ) return "picture " + ((DrawingPicturePath)p).mId;
+    if ( p instanceof DrawingPhotoPath ) {
+      String code = ((DrawingPhotoPath)p).getCode();
+      return "photo " + ((DrawingPhotoPath)p).mId + " code " + ( ( code == null || code.length() == 0 )? "-" : code );
+    }
+    if ( p instanceof DrawingPicturePath ) {
+      DrawingPicturePath pic = (DrawingPicturePath)p;
+      return "picture " + pic.mId + " at " + pic.cx + " " + pic.cy + " size " + pic.mPhotoSize;
+    }
     if ( p instanceof DrawingAudioPath )   return "audio " + ((DrawingAudioPath)p).mId;
     if ( p instanceof DrawingLabelPath )   return "label " + ((DrawingLabelPath)p).mPointText;
     if ( p instanceof DrawingStationName ) return "station " + ((DrawingStationName)p).getName();
@@ -230,12 +293,13 @@ public class DrawingIODropMediaOldVersionTest
   }
 
   // the items the sketch loader gets from the file, stations after 'F' included
+  // (what the loader returns is not looked at: some of the files here have no end of the items)
   private static String load( File file ) throws Exception
   {
     ListingSurface surface = newSurface();
     DataInputStream dis = new DataInputStream( new FileInputStream( file ) );
-    assertTrue( DrawingIO.doLoadDataInputStream( surface, dis, 0, 0, "Pestera Inventata", file.getPath(),
-                                                 new SymbolsPalette(), null, true, null ) );
+    DrawingIO.doLoadDataInputStream( surface, dis, 0, 0, "Pestera Inventata", file.getPath(),
+                                     new SymbolsPalette(), null, true, null );
     return surface.mItems.toString();
   }
 
@@ -249,13 +313,25 @@ public class DrawingIODropMediaOldVersionTest
 
   // ---------------------------------------------------------------- tests
 
-  private void dropPhoto7( int v ) throws Exception
+  // what follows the items must be in the rewritten file as it was, the end marker included
+  private void assertTailCopied( byte[] before, byte[] after )
   {
-    File tdr = writeSketch( v );
-    assertEquals( "fixture, version " + v, sketch( v, true ), load( tdr ) );
+    int len = before.length - mTail;
+    assertArrayEquals( "records after the items", Arrays.copyOfRange( before, mTail, before.length ),
+                       Arrays.copyOfRange( after, after.length - len, after.length ) );
+  }
+
+  private void dropPhoto7( int v ) throws Exception { dropPhoto7( v, 'F' ); }
+
+  private void dropPhoto7( int v, int end ) throws Exception
+  {
+    File tdr = writeSketch( v, -1, end );
+    byte[] before = Files.readAllBytes( tdr.toPath() );
+    assertEquals( "fixture, version " + v, sketch( v, true, end ), load( tdr ) );
     assertTrue( DrawingIO.changeTdrFileDropMedia( tdr.getPath(), MediaInfo.MEDIA_PHOTO, 7 ) );
-    assertEquals( "after the photo delete, version " + v, sketch( v, false ), load( tdr ) );
+    assertEquals( "after the photo delete, version " + v, sketch( v, false, end ), load( tdr ) );
     assertEquals( "version of the rewritten file", TDVersion.VERSION_TDR, version( tdr ) );
+    assertTailCopied( before, Files.readAllBytes( tdr.toPath() ) );
     assertFalse( "temporary file left behind", new File( tdr.getPath() + "_x" ).exists() );
   }
 
@@ -271,11 +347,47 @@ public class DrawingIODropMediaOldVersionTest
   // 6.4.96 - 6.4.97: areas with scale, without options
   @Test public void aSketchSavedBeforeTheAreaOptionsKeepsItsItems() throws Exception { dropPhoto7( 604097 ); }
 
-  // before 6.2.67: photo points without geocode and picture
-  @Test public void aSketchSavedBeforeThePhotoGeocodeKeepsItsItems() throws Exception { dropPhoto7( 602066 ); }
+  // before 6.2.66: photo points without geocode and picture
+  // (not 602066: that version wrote a photo size after the id, which no reader reads)
+  @Test public void aSketchSavedBeforeThePhotoGeocodeKeepsItsItems() throws Exception { dropPhoto7( 602065 ); }
 
   // before 6.2.55: lines without l-side
   @Test public void aSketchSavedBeforeTheLineSideKeepsItsItems() throws Exception { dropPhoto7( 602054 ); }
+
+  // the oldest version that is rewritten: from 401161 on every item has its scrap index
+  @Test public void aSketchOfTheOldestConvertedVersionKeepsItsItems() throws Exception { dropPhoto7( 401161 ); }
+
+  // a sketch that lost its 'F' in an earlier photo delete: the plot info 'D' follows the last item
+  @Test public void anOlderSketchEndedByThePlotInfoKeepsItsItems() throws Exception { dropPhoto7( 604087, 'D' ); }
+
+  // A sketch in the current format, and the photo is not in it: all the items are read and written back,
+  // and whatever follows the last item must be in the file as it was, from its first byte on.
+  // (the items are not compared byte by byte: without a symbol library their symbol names are written as "user")
+  private void deleteAPhotoThatIsNotThere( int end, int times ) throws Exception
+  {
+    File tdr = writeSketch( TDVersion.VERSION_TDR, -1, end );
+    byte[] before = Files.readAllBytes( tdr.toPath() );
+    for ( int k = 1; k <= times; ++k ) {
+      assertTrue( DrawingIO.changeTdrFileDropMedia( tdr.getPath(), MediaInfo.MEDIA_PHOTO, 6 ) );
+      assertTailCopied( before, Files.readAllBytes( tdr.toPath() ) );
+      assertEquals( "items after delete " + k, sketch( TDVersion.VERSION_TDR, true, end ), load( tdr ) );
+    }
+  }
+
+  // the plot info 'D' follows the last item (the sketch lost its 'F' in an earlier photo delete)
+  @Test public void aCurrentSketchEndedByThePlotInfoKeepsIt() throws Exception { deleteAPhotoThatIsNotThere( 'D', 1 ); }
+
+  // two such deletes with no save of the sketch in between
+  @Test public void twoPhotoDeletesInARowKeepWhatFollowsTheItems() throws Exception { deleteAPhotoThatIsNotThere( 'D', 2 ); }
+
+  // the sketch has already lost 'F' and 'D': the numbers of the plot info follow the last item
+  @Test public void aCurrentSketchThatLostThePlotInfoTagKeepsTheRest() throws Exception { deleteAPhotoThatIsNotThere( NO_TAG, 1 ); }
+
+  // a byte that is no record code is the last byte of the file
+  @Test public void aCurrentSketchWithAnUnknownLastByteKeepsIt() throws Exception { deleteAPhotoThatIsNotThere( 'Q', 1 ); }
+
+  // the file ends after its last item (as after a station remap and a photo delete): there is nothing to keep
+  @Test public void aCurrentSketchWithoutTheEndOfItemsKeepsItsItems() throws Exception { deleteAPhotoThatIsNotThere( NO_END, 1 ); }
 
   // the photo is not in the sketch: nothing is dropped and the sketch is still read to the end
   @Test public void anOlderSketchWithoutThatPhotoKeepsItsItems() throws Exception
@@ -290,7 +402,7 @@ public class DrawingIODropMediaOldVersionTest
   {
     File tdr = writeSketch( 604087 );
     assertTrue( DrawingIO.changeTdrFileDropMedia( tdr.getPath(), MediaInfo.MEDIA_AUDIO, 8 ) );
-    assertEquals( sketch( 604087, true ).replace( "audio 8, ", "" ), load( tdr ) );
+    assertEquals( sketch( 604087, true ).replace( ", audio 8", "" ), load( tdr ) );
   }
 
   private void assertLeftAsItIs( File tdr ) throws IOException
@@ -304,7 +416,13 @@ public class DrawingIODropMediaOldVersionTest
   // a record the rewrite does not know, in an older sketch: it cannot be brought to the current format
   @Test public void anOlderSketchThatCannotBeReadToTheEndIsLeftAsItIs() throws Exception
   {
-    assertLeftAsItIs( writeSketch( 604087, 'Q' ) );
+    assertLeftAsItIs( writeSketch( 604087, 'Q', 'F' ) );
+  }
+
+  // an older sketch cut after its last item: neither 'F' nor 'E' (nor 'D') is reached
+  @Test public void anOlderSketchWithoutTheEndOfItemsIsLeftAsItIs() throws Exception
+  {
+    assertLeftAsItIs( writeSketch( 604087, -1, NO_END ) );
   }
 
   // the sketch loader refuses a file written by a newer TopoDroid: the rewrite must not guess its format
@@ -325,10 +443,6 @@ public class DrawingIODropMediaOldVersionTest
     File tdr = writeSketch( 604087 );
     byte[] before = Files.readAllBytes( tdr.toPath() );
     assertTrue( DrawingIO.changeTdrFileDropMedia( tdr.getPath(), MediaInfo.MEDIA_PHOTO, 7 ) );
-    byte[] after = Files.readAllBytes( tdr.toPath() );
-    int tail = 0;
-    while ( before[ before.length - 1 - tail ] != 'F' ) ++tail; // the fixture has no other 'F' byte after the items
-    assertArrayEquals( Arrays.copyOfRange( before, before.length - 1 - tail, before.length ),
-                       Arrays.copyOfRange( after,  after.length  - 1 - tail, after.length ) );
+    assertTailCopied( before, Files.readAllBytes( tdr.toPath() ) );
   }
 }
