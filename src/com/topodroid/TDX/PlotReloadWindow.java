@@ -390,7 +390,7 @@ public class PlotReloadWindow extends ItemDrawer
     mPos = 0;
     if ( ! loadFile( ) ) {
       TDLog.e( "Plot recover do Start at zero failure" );
-      finish();
+      if ( mBackups.size() <= 1 ) finish(); // if the first file cannot be read the backups can still be reloaded
     }
   }
 
@@ -405,7 +405,7 @@ public class PlotReloadWindow extends ItemDrawer
     boolean ret = mReloadSurface.addLoadDataStream( plot.tdr, 0, 0, plot.filename ); // save plot name in paths
     if ( ! ret ) {
       TDLog.e("Reload file pos " + mPos + " " + plot.tdr );
-      // TDToast.makeBad( R.string.tdr_load_fail );
+      TDToast.makeBad( R.string.tdr_load_fail );
     }
     return ret;
   } 

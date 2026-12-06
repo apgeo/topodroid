@@ -733,6 +733,7 @@ public class DrawingIO
 				   boolean complete,
 				   String plotName )
   {
+    boolean ok = false; // whether the end of the items has been reached
     synchronized ( TDPath.mTdrLock ) { // FIXME-THREAD_SAFE
       try {
         int version = 0;
@@ -838,11 +839,14 @@ public class DrawingIO
             //   break;
             case 'F':
               // TDLog.Log( TDLog.LOG_PLOT, "<F>" );
+              ok = true;
               if ( complete ) break; // continue parsing stations
+            case 'D': // plot info: it is written after the items (a file without 'F' has it right after the last item)
             case 'E':
+              ok = true;
               todo = false;
               break;
-            default:
+            default: // unknown record, or end of file (-1) before 'F' or 'E'
               todo = false;
               if ( filename != null ) {
                 TDLog.e( "ERROR " + filename + " bad input (1) " + what );
@@ -884,7 +888,7 @@ public class DrawingIO
       // TDLog.v( "read: " + sb.toString() );
     }
     // FIXME-MISSING return (missingSymbols == null ) || missingSymbols.isOK();
-    return true;
+    return ok; // false if the file ended, or could not be read, before the end of the items
   }
 
   /** load the outline of a xection scrap
