@@ -1224,6 +1224,7 @@ public class DrawingIO
           //   DrawingFixedName.loadDataStream( version, dis ); // consume DrawingFixedName data
           //   break;
           case 'F':
+          case 'D': // plot info: a file without 'F' has it right after the last item
           case 'E':
             dos.write( what ); // end of the items: keep the marker, the rest is copied below
             todo = false;
@@ -1236,6 +1237,7 @@ public class DrawingIO
               new_file.delete();
               return false;
             }
+            if ( what >= 0 ) dos.write( what ); // not an item (-1 at the end of the file): kept, the rest is copied below
             todo = false;
             // TDLog.e( "ERROR " + filename + " bad input (3) " + (int)what );
             break;
