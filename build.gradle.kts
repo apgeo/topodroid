@@ -82,6 +82,8 @@ android {
     testOptions {
         // android.* calls made by app classes under test return defaults instead of throwing
         unitTests.isReturnDefaultValues = true
+        // Robolectric reads the merged manifest and resources of the app
+        unitTests.isIncludeAndroidResources = true
     }
 
     lint {
@@ -99,6 +101,8 @@ dependencies {
     // android.jar carries org.json only as stubs; the JVM tests of SilexGisClient need the real one.
     // Test classpath only, nothing is packaged.
     testImplementation("org.json:json:20240303")
+    // Real android.database.sqlite, ContentValues, Context for DataHelper tests. Test classpath only.
+    testImplementation("org.robolectric:robolectric:4.18.1")
 }
 
 // The JVM unit tests compile against the JDK as well as android.jar: AGP puts android.jar on the
