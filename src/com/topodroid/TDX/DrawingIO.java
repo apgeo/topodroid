@@ -1106,10 +1106,19 @@ public class DrawingIO
         fis.close();
         return false;
       }
+      int version = dis.readInt();
+      // the records after 'F' are copied as they are: their format has not changed since version 401160
+      if ( version < 401160 || version > TDVersion.VERSION_TDR ) {
+        TDLog.e("tdr file " + old_name + " version " + version + " - media not dropped" );
+        fis.close();
+        return false;
+      }
+      // the items are written back in the current format: for a file of an older version all of them, up to 'F'
+      boolean old_version = ( version < TDVersion.VERSION_TDR );
       FileOutputStream fos = new FileOutputStream( new_file );
       DataOutputStream dos = new DataOutputStream( fos );
       dos.write( 'V' );
-      int version = dis.readInt(); dos.writeInt( version );
+      dos.writeInt( TDVersion.VERSION_TDR );
       boolean todo = true;
       while ( todo ) {
         what = dis.read();
@@ -1185,7 +1194,7 @@ public class DrawingIO
             if ( photo == null ) {
               // unreadable item: skipped
             } else if ( media_type == MediaInfo.MEDIA_PHOTO && media_id == photo.mId ) {
-              todo = false;
+              todo = old_version; // dropped. current version: the rest of the file is copied below
             } else {
               photo.toDataStream( dos, -1 ); // -1: use photo mScra
             }
@@ -1195,7 +1204,7 @@ public class DrawingIO
             if ( audio == null ) {
               // unreadable item: skipped
             } else if ( media_type == MediaInfo.MEDIA_AUDIO && media_id == audio.mId ) {
-              todo = false;
+              todo = old_version; // dropped. current version: the rest of the file is copied below
             } else {
               audio.toDataStream( dos, -1 ); // -1: use audio mScrap
             }
@@ -1216,10 +1225,17 @@ public class DrawingIO
           //   break;
           case 'F':
           case 'E':
-            dos.write( what ); // the media point was not found: keep the marker, the rest is copied below
+            dos.write( what ); // end of the items: keep the marker, the rest is copied below
             todo = false;
             break;
           default:
+            if ( old_version ) { // the items cannot be all written back: the file is left as it is
+              TDLog.e("tdr file " + old_name + " bad input " + what + " - media not dropped" );
+              fis.close();
+              fos.close();
+              new_file.delete();
+              return false;
+            }
             todo = false;
             // TDLog.e( "ERROR " + filename + " bad input (3) " + (int)what );
             break;
