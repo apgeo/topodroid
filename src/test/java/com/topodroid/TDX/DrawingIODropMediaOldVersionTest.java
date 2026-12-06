@@ -151,6 +151,7 @@ public class DrawingIODropMediaOldVersionTest
   }
 
   private int mTail; // where the items of the last written sketch end
+  private int mBad;  // where its bad record is
 
   // an invented plan in the item format of tdr version v: photo 7 has drawing before and after it
   private File writeSketch( int v ) throws IOException { return writeSketch( v, -1, 'F' ); }
@@ -182,6 +183,7 @@ public class DrawingIODropMediaOldVersionTest
       writeLabel( dos, "sala inventata" );
       writeLine( dos, v, "pit", false, p( 7, 8 ), p( 9, 10 ) );
       writeLine( dos, v, "border", true, p( 20, 20 ), p( 30, 20, 22, 18, 28, 18 ), p( 25, 30 ) ); // closed, with a Bezier point
+      mBad = dos.size();
       if ( bad_record >= 0 ) dos.write( bad_record );
       writePhoto( dos, v, 9, true );
       writePoint( dos, "stalagmite" );
@@ -313,12 +315,24 @@ public class DrawingIODropMediaOldVersionTest
 
   // ---------------------------------------------------------------- tests
 
-  // what follows the items must be in the rewritten file as it was, the end marker included
+  // The rewritten file must end with the bytes of the original from offset "from" on, and these must come
+  // right after the item that came before them: its last three bytes are compared too, so a byte that is
+  // added there (the end marker written twice, a 0xFF at the end of the file) is seen like one that is dropped.
+  // The item before "from" is the user station (00 01 '1': its name) or a line (its last point): the end of
+  // its record does not depend on the symbol library.
+  private static void assertCopiedFrom( String what, int from, byte[] before, byte[] after )
+  {
+    int len = before.length - from + 3;
+    assertTrue( what + ": the rewritten file is too short", after.length >= len );
+    assertArrayEquals( what, Arrays.copyOfRange( before, from - 3, before.length ),
+                       Arrays.copyOfRange( after, after.length - len, after.length ) );
+  }
+
+  // what follows the items must be in the rewritten file as it was, the end marker included, and nothing else
   private void assertTailCopied( byte[] before, byte[] after )
   {
-    int len = before.length - mTail;
-    assertArrayEquals( "records after the items", Arrays.copyOfRange( before, mTail, before.length ),
-                       Arrays.copyOfRange( after, after.length - len, after.length ) );
+    assertArrayEquals( "fixture: end of the last item", new byte[] { 0, 1, '1' }, Arrays.copyOfRange( before, mTail - 3, mTail ) );
+    assertCopiedFrom( "end of the last item and records after the items", mTail, before, after );
   }
 
   private void dropPhoto7( int v ) throws Exception { dropPhoto7( v, 'F' ); }
@@ -386,7 +400,23 @@ public class DrawingIODropMediaOldVersionTest
   // a byte that is no record code is the last byte of the file
   @Test public void aCurrentSketchWithAnUnknownLastByteKeepsIt() throws Exception { deleteAPhotoThatIsNotThere( 'Q', 1 ); }
 
-  // the file ends after its last item (as after a station remap and a photo delete): there is nothing to keep
+  // A byte that is no record code among the items: every reader stops there. It is kept where it is, with
+  // all that follows it, so the loader gets the same items before and after the delete.
+  @Test public void aCurrentSketchWithAnUnknownByteAmongTheItemsKeepsIt() throws Exception
+  {
+    File tdr = writeSketch( TDVersion.VERSION_TDR, 'Q', 'F' );
+    byte[] before = Files.readAllBytes( tdr.toPath() );
+    String items = load( tdr );
+    assertEquals( "fixture", sketch( TDVersion.VERSION_TDR, true ).split( ", photo 9" )[0] + "]", items );
+    assertTrue( DrawingIO.changeTdrFileDropMedia( tdr.getPath(), MediaInfo.MEDIA_PHOTO, 6 ) );
+    assertEquals( 'Q', before[ mBad ] );
+    assertCopiedFrom( "end of the item before the unknown byte, and the file from that byte on", mBad, before,
+                      Files.readAllBytes( tdr.toPath() ) );
+    assertEquals( "items after the delete", items, load( tdr ) );
+  }
+
+  // the file ends after its last item (as after a station remap and a photo delete): there is nothing to keep,
+  // and nothing may be added
   @Test public void aCurrentSketchWithoutTheEndOfItemsKeepsItsItems() throws Exception { deleteAPhotoThatIsNotThere( NO_END, 1 ); }
 
   // the photo is not in the sketch: nothing is dropped and the sketch is still read to the end
