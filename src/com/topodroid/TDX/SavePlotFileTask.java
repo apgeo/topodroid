@@ -354,6 +354,7 @@ class SavePlotFileTask extends AsyncTask<Intent,Void,Boolean>
           }
           if ( ! TDFile.renameExternalTempFile( tempname1, filename1 ) ) {
             TDLog.e("failed rename tempfile to " + filename1 );
+            return false; // the sketch has not been saved
           }
         }
         return true;
