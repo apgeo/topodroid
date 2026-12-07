@@ -2683,8 +2683,14 @@ public class DataHelper extends DataSetObservable
       // TDFile.renameFile( TDPath.getTh2File( old_survey_name + "-" + plot.name + ".th2" ),
       //                    TDPath.getTh2File( new_survey_name + "-" + plot.name + ".th2" ) );
 
-      TDFile.renameFile( TDPath.getTdrFile( old_survey_name + "-" + plot.name + ".tdr" ),
-                         TDPath.getTdrFile( new_survey_name + "-" + plot.name + ".tdr" ) );
+      // the tdr folder of the current survey is already the new survey's: use the survey folders
+      String old_tdr = TDPath.getSurveyTdrDir( old_survey_name ) + "/" + old_survey_name + "-" + plot.name + ".tdr";
+      String new_tdr = TDPath.getSurveyTdrDir( new_survey_name ) + "/" + new_survey_name + "-" + plot.name + ".tdr";
+      TDFile.renameFile( old_tdr, new_tdr );
+      TDFile.renameFile( old_tdr + TDPath.BCK_SUFFIX, new_tdr + TDPath.BCK_SUFFIX ); // and the backups
+      for ( int i = 0; i < TDPath.NR_BACKUP; ++i ) {
+        TDFile.renameFile( old_tdr + TDPath.BCK_SUFFIX + i, new_tdr + TDPath.BCK_SUFFIX + i );
+      }
     }
   }
 

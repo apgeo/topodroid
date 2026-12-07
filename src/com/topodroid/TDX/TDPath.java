@@ -755,6 +755,11 @@ public class TDPath
    */
   static String getSurveyAudioDir( String survey ) { return PATH_CW_DIR + "/" + survey + "/audio"; }
 
+  /** @return the full pathname of the survey tdr folder
+   * @param survey     survey name
+   */
+  static String getSurveyTdrDir( String survey ) { return PATH_CW_DIR + "/" + survey + "/tdr"; }
+
   /** @return the full pathname of the survey photo file
    * @param survey     survey name
    * @param name       photo index
