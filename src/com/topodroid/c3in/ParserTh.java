@@ -430,8 +430,8 @@ public class ParserTh extends TglParser
   private int valueType( String s )
   {
     if ( s.equals("length") || s.equals("tape") ) return DIST;
-    if ( s.equals("compass") || s.equals("azimuth") ) return AZI;
-    if ( s.equals("clino") || s.startsWith("incl") ) return INCL;
+    if ( s.equals("compass") || s.equals("azimuth") || s.equals("bearing") ) return AZI;
+    if ( s.equals("clino") || s.startsWith("incl") || s.equals("gradient") ) return INCL;
     return -1;
   }
   
@@ -527,6 +527,9 @@ public class ParserTh extends TglParser
                 thStatus.in_centerline = false;
                 use_centerline_declination = false;
                 centerline_declination = 0.0f;
+                thStatus.units_len = ul; // units are local to the centerline
+                thStatus.units_ber = ub;
+                thStatus.units_cln = uc;
               } else if ( cmd.equals("date") ) {
                 if ( (idx = TDString.nextIndex( vals, idx )) < vals.length ) {
                   String date = vals[idx];
@@ -610,18 +613,22 @@ public class ParserTh extends TglParser
                       isLength = true;
                     } else if ( vals[idx].equals("compass") || vals[idx].equals("bearing") ) { 
                       isBearing = true;
-                    } else if ( vals[idx].equals("clino") ) {
+                    } else if ( vals[idx].equals("clino") || vals[idx].equals("gradient") ) {
                       isClino = true;
                     } else if ( vals[idx].equals("m") || vals[idx].startsWith("meter") || vals[idx].startsWith("metre") ) {
-                      if ( isLength ) ul = factor;
+                      if ( isLength ) thStatus.units_len = factor;
                     } else if ( vals[idx].equals("cm") || vals[idx].startsWith("centimeter") ) {
-                      if ( isLength ) ul = factor/100;
+                      if ( isLength ) thStatus.units_len = factor/100;
+                    } else if ( vals[idx].startsWith("feet") || vals[idx].equals("ft") ) {
+                      if ( isLength ) thStatus.units_len = factor * 0.3048;
+                    } else if ( vals[idx].startsWith("yard") || vals[idx].equals("yd") ) {
+                      if ( isLength ) thStatus.units_len = factor * 0.9144;
                     } else if ( vals[idx].startsWith("degree") ) {
-                      if ( isBearing ) ub = factor;
-                      if ( isClino )   uc = factor;
+                      if ( isBearing ) thStatus.units_ber = factor;
+                      if ( isClino )   thStatus.units_cln = factor;
                     } else if ( vals[idx].startsWith("grad") ) {
-                      if ( isBearing ) ub = (factor*360)/400.0f;
-                      if ( isClino )   uc = (factor*360)/400.0f;
+                      if ( isBearing ) thStatus.units_ber = (factor*360)/400.0f;
+                      if ( isClino )   thStatus.units_cln = (factor*360)/400.0f;
                     } else if ( vals[idx].length() > 0 ) {
                       try {
                         factor = Double.parseDouble( vals[idx] );
