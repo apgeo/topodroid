@@ -387,8 +387,12 @@ public class ParserTh extends TglParser
         if ( compute_declination && fix_year > 0 ) { // COMPUTE DECLINATION USING THE survey date and the fix coords
           WorldMagneticModel wmm = new WorldMagneticModel( mApp );
           MagElement elem = wmm.computeMagElement( fx.mLatitude, fx.mLongitude, fx.mEllipAlt, fix_year, fix_month, fix_day );
-          declination = elem.Decl;
-          TDLog.v("survey computed declination " + declination );
+          if ( elem != null ) { // null if the date is before the oldest magnetic model (2000)
+            declination = elem.Decl;
+            TDLog.v("survey computed declination " + declination );
+          } else {
+            TDLog.e("survey date " + fix_year + " out of the magnetic models: declination not computed, using 0" );
+          }
           compute_declination = false;
         }
       }
@@ -644,8 +648,12 @@ public class ParserTh extends TglParser
                     if ( fix_year > 0 && fix.hasWGS84() ) { // COMPUTE DECLINATION
                       WorldMagneticModel wmm = new WorldMagneticModel( mApp );
                       MagElement elem = wmm.computeMagElement( fix.latitude, fix.longitude, fix.a_ellip, fix_year, fix_month, fix_day );
-                      computed_declination = elem.Decl;
-                      TDLog.v("fix has WGS84: computed declination " + computed_declination );
+                      if ( elem != null ) { // null if the date is before the oldest magnetic model (2000)
+                        computed_declination = elem.Decl;
+                        TDLog.v("fix has WGS84: computed declination " + computed_declination );
+                      } else {
+                        TDLog.e("date " + fix_year + " out of the magnetic models: declination not computed" );
+                      }
                     }
                   }        
                 }
