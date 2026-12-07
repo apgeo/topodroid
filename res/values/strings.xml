@@ -790,6 +790,8 @@ On Android-11+ storage access must be granted to TopoDroid.\nYou can do this wit
     <string name="out_of_memory">WARNING: out of memory !</string>
     <string name="disk_io_error">CRITICAL: disk i/o error !</string>
     <string name="tdr_load_fail">Failed to read TDR file</string>
+    <string name="tdr_not_saved">Sketch file not read to the end: this sketch is NOT saved</string>
+    <string name="tdr_not_read">This sketch could not be read to the end. Keep drawing on what was read? Saving will replace the file and, after a few saves, its backups.</string>
 
     <string name="toporobot_warning">TopoRobot policy requires tester level !</string>
     <string name="anomaly_warning">Magnetic anomaly compensation requires expert level !</string>

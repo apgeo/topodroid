@@ -832,6 +832,13 @@ public class DrawingWindow extends ItemDrawer
 
   private boolean mModified; // whether the sketch has been modified 
 
+  // whether the TDR file of the plot exists but could not be read to the end:
+  // the plot is not saved, not to overwrite the file, until the user says to go on with what has been read
+  // or a backup is reloaded successfully
+  private boolean mLoadFail1 = false; // PLAN
+  private boolean mLoadFail2 = false; // EXTENDED/PROJECTED
+  private boolean mLoadFail3 = false; // SECTION
+
   // PLOT SPLIT
   private String mSplitName;
   // private DrawingStationName mSplitStation;
@@ -1764,6 +1771,39 @@ public class DrawingWindow extends ItemDrawer
     return null;
   }
 
+  /** @return true if the TDR file of the plot exists but failed to load
+   * @param type      plot type (-1 for both plan and profile)
+   */
+  private boolean isLoadFailed( long type )
+  {
+    if ( type == -1 ) return mLoadFail1 || mLoadFail2;
+    if ( PlotType.isProfile( type ) ) return mLoadFail2;
+    if ( type == PlotType.PLOT_PLAN ) return mLoadFail1;
+    return mLoadFail3;
+  }
+
+  /** ask whether to go on with a plot of which the TDR file could not be read to the end
+   * @param type      plot type
+   * @note the plot is saved again only if the user says OK
+   */
+  private void askLoadFailed( final long type )
+  {
+    TopoDroidAlertDialog.makeAlert( mActivity, getResources(), R.string.tdr_not_read,
+      new DialogInterface.OnClickListener() {
+        @Override
+        public void onClick( DialogInterface dialog, int btn ) {
+          if ( PlotType.isProfile( type ) ) {
+            mLoadFail2 = false;
+          } else if ( type == PlotType.PLOT_PLAN ) {
+            mLoadFail1 = false;
+          } else {
+            mLoadFail3 = false;
+          }
+        }
+      }
+    );
+  }
+
   /** prepare struct and forwards to doStartSaveTdrTask
    * @param type      plot type (-1 to save both plan and profile)
    * @param save_mode plot save mode (see PlotSave) - called only with TOGGLE, SAVE, MODIFIED
@@ -1780,6 +1820,14 @@ public class DrawingWindow extends ItemDrawer
         TDLog.v("IMMUTABLE SURVEY plot not saved");
         return;
       }
+    }
+    if ( isLoadFailed( type ) ) { // do not write what has been read over a TDR file that could not be read to the end
+      TDLog.e("plot not saved: its TDR file failed to load");
+      if ( mModified ) { // tell the user again: the changes are not saved
+        TDToast.makeBad( R.string.tdr_not_saved );
+        resetModified();
+      }
+      return;
     }
     if ( ( save_mode == PlotSave.TOGGLE || save_mode == PlotSave.MODIFIED ) && ! mModified ) {
       // TDLog.v("SAVE TDR: save_mode toggle or modified, but not modified ");
@@ -4060,11 +4108,14 @@ public class DrawingWindow extends ItemDrawer
       }
 
       int load_failure = 0;
+      mLoadFail1 = false;
+      mLoadFail2 = false;
       if ( ! mDrawingSurface.resetManager( DrawingSurface.DRAWING_PLAN, mFullName1, false ) ) {
         // TDLog.v( "modeload data stream 1 " + mName1 + " " + mFullName1);
         // mAllSymbols =
         if ( ! mDrawingSurface.modeloadDataStream( filename1b, mFullName1, false /*, FIXME-MISSING missingSymbols */ ) ) {
           ++ load_failure;
+          mLoadFail1 = TDFile.hasTopoDroidFile( filename1b ); // a new plot has no file yet
         }
         // DrawingSurface.addManagerToCache( mFullName1 );
       }
@@ -4073,6 +4124,7 @@ public class DrawingWindow extends ItemDrawer
         // mAllSymbols = mAllSymbols &&
         if ( ! mDrawingSurface.modeloadDataStream( filename2b, mFullName2, false /*, FIXME-MISSING missingSymbols */ ) ) {
           ++ load_failure;
+          mLoadFail2 = TDFile.hasTopoDroidFile( filename2b );
         }
         // DrawingSurface.addManagerToCache( mFullName2 );
       }
@@ -4080,6 +4132,7 @@ public class DrawingWindow extends ItemDrawer
         TDLog.e("Drawing window load files failure");
         // TDToast.makeBad( R.string.tdr_load_fail );
       }
+      if ( isLoadFailed( type ) ) askLoadFailed( type ); // the other plot is asked when the view is switched to it
       
       // String parent = ( TDInstance.xsections? null : mName);
       // X-Sections at station in plan view
@@ -4118,12 +4171,15 @@ public class DrawingWindow extends ItemDrawer
       resetReference( mPlot3, true );
       mTo = ( PlotType.isLegSection( type ) )? mPlot3.view : "";
       mDrawingSurface.resetManager( DrawingSurface.DRAWING_SECTION, null, false );
+      mLoadFail3 = false;
       // mAllSymbols =
       if ( mDrawingSurface.modeloadDataStream( filename3b, null, false /*, FIXME-MISSING missingSymbols */ ) ) {
         mDrawingSurface.addScaleRef( DrawingSurface.DRAWING_SECTION, (int)type, 0 );
       } else {
         TDLog.e("mode load x-section failure");
         // TDToast.makeBad( R.string.tdr_load_fail );
+        mLoadFail3 = TDFile.hasTopoDroidFile( filename3b );
+        if ( mLoadFail3 ) askLoadFailed( type );
       }
     }
 
@@ -7441,6 +7497,7 @@ public class DrawingWindow extends ItemDrawer
     } else if ( PlotType.isProfile( mType ) ) {
       setPlotType1( COMPUTE_NO, PARAMS_YES );
     }
+    if ( isLoadFailed( mType ) ) askLoadFailed( mType );
   }
 
   /** set the plot as of type 3
@@ -9576,10 +9633,13 @@ public class DrawingWindow extends ItemDrawer
         mDrawingSurface.resetManager( DrawingSurface.DRAWING_PLAN, null, false );
         if ( mDrawingSurface.modeloadDataStream( tdr, mFullName1, true /*, null */ ) ) { // no missing symbols, true = linkSections
           // DrawingSurface.addManagerToCache( mFullName1 );
+          mLoadFail1 = false;
           setPlotType1( COMPUTE_YES, PARAMS_YES );
         } else {
           TDLog.e("Drawing recover " + filename + " type plan failure");
-          // TDToast.makeBad( R.string.tdr_load_fail );
+          mLoadFail1 = true;
+          setPlotType1( COMPUTE_YES, PARAMS_YES ); // the manager is new: make the references also for what has been read
+          askLoadFailed( type );
         }
       } else {
         TDLog.e("null Plot 1");
@@ -9589,11 +9649,14 @@ public class DrawingWindow extends ItemDrawer
         mDrawingSurface.resetManager( DrawingSurface.DRAWING_PROFILE, null, PlotType.isExtended(type) );
         if ( mDrawingSurface.modeloadDataStream( tdr, mFullName2, true /*, null */ ) ) { // true = linkSections
           // DrawingSurface.addManagerToCache( mFullName2 );
+          mLoadFail2 = false;
           // now switch to extended view FIXME-VIEW
           setPlotType2( COMPUTE_YES, PARAMS_YES );
         } else {
           TDLog.e("Drawing recover " + filename + " type profile failure");
-          // TDToast.makeBad( R.string.tdr_load_fail );
+          mLoadFail2 = true;
+          setPlotType2( COMPUTE_YES, PARAMS_YES );
+          askLoadFailed( type );
         }
       } else {
         TDLog.e("null Plot 2");
@@ -9601,7 +9664,8 @@ public class DrawingWindow extends ItemDrawer
     } else {
       if ( mPlot3 != null ) {
         mDrawingSurface.resetManager( DrawingSurface.DRAWING_SECTION, null, false );
-        if ( mDrawingSurface.modeloadDataStream( tdr, null, false /*, null */ ) ) { // sections are not cached
+        mLoadFail3 = ! mDrawingSurface.modeloadDataStream( tdr, null, false /*, null */ ); // sections are not cached
+        { // the references are made also for what has been read of a file that failed to load
           setPlotType3( true ); // true reset display-params
           // FIXME MOVED_BACK_IN DrawingUtil.addGrid( -10, 10, -10, 10, 0.0f, 0.0f, mDrawingSurface );
           List< DBlock > list = getXSectionShots( mType, mFrom, mTo );
@@ -9614,9 +9678,10 @@ public class DrawingWindow extends ItemDrawer
               makeSinglelegSectionReferences( list, mPlot3.intercept );
             }
           }
-        } else {
+        }
+        if ( mLoadFail3 ) {
           TDLog.e("Drawing recover section failure" );
-          // TDToast.makeBad( R.string.tdr_load_fail );
+          askLoadFailed( type );
         }
       } else {
         TDLog.e("null Plot 3");
