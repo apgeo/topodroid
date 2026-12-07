@@ -1117,7 +1117,7 @@ class TDPrefKey
         || ( j == 12 && k < 3 )  // mPoint
         || ( j == 14 )           // mErase
         || ( j == 15 )           // mEdit
-        || ( j == 29 && k < 2 )  // mExportSvx
-        || ( j == 32 && k < 1 ); // mExportCsx
+        || ( j == 30 && k < 2 )  // mExportSvx
+        || ( j == 33 && k < 1 ); // mExportCsx
   }
 }
