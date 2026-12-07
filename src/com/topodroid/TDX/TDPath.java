@@ -24,7 +24,7 @@ import java.io.File;
 import java.io.FileFilter;
 import java.io.FilenameFilter;
 // import java.io.FileNotFoundException;
-// import java.io.IOException;
+import java.io.IOException;
 
 import java.util.List;
 import java.util.Locale;
@@ -932,7 +932,36 @@ public class TDPath
     String dirpath = getSurveyDir( survey );
     // TDLog.v("delete path " + dirpath );
     File dir = TDFile.getTopoDroidFile( dirpath );
+    if ( ! dir.exists() ) return;
+    // delete only a folder of its own: not the work folder, its parent, the database, or the zip/tmp folders
+    if ( isReservedSurveyName( survey ) || ! dir.isDirectory() ) {
+      TDLog.e( "survey folder not deleted: " + dirpath );
+      return;
+    }
+    try {
+      File parent = dir.getCanonicalFile().getParentFile();
+      if ( parent == null || ! parent.equals( TDFile.getTopoDroidFile( PATH_CW_DIR ).getCanonicalFile() ) ) {
+        TDLog.e( "survey folder not deleted: " + dirpath );
+        return;
+      }
+    } catch ( IOException e ) {
+      TDLog.e( "survey folder not deleted: " + e.getMessage() );
+      return;
+    }
     TDFile.recursiveDeleteDir( dir );
+  }
+
+  /** @return true if the name cannot be used for a survey, because its folder would not be its own:
+   *          the work folder ("."), its parent (".."), or one of the folders of the work folder
+   * @param survey   survey name
+   */
+  static boolean isReservedSurveyName( String survey )
+  {
+    return survey.equals( "." ) || survey.equals( ".." )
+        || survey.equalsIgnoreCase( "zip" )
+        || survey.equalsIgnoreCase( "tmp" )
+        || survey.equalsIgnoreCase( "thconfig" )
+        || survey.equalsIgnoreCase( "c3export" );
   }
 
   /** delete the backups of a plot files 
