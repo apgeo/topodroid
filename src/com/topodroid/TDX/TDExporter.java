@@ -390,7 +390,7 @@ public class TDExporter
           while ( line != null ) {
             if ( ! "</note>".equals( line.trim() ) ) {
               // pw.format( line.replaceAll("\"", "\\\"") + "\n" );
-              pw.format( line + "\n" );
+              pw.print( line + "\n" );
             }
             line = br.readLine();
           }
@@ -4920,7 +4920,7 @@ public class TDExporter
               if ( ! started ) {
                 started = printStartShotToTro( pw, ref_item, list, vt_series );
               }
-	      pw.format( sw.toString() );
+	      pw.print( sw.toString() );
               sw = new StringWriter();
               psw = new PrintWriter( sw );
               lrud = computeLRUD( ref_item, list, TDSetting.mVTopoLrudAtFrom );
@@ -4937,7 +4937,7 @@ public class TDExporter
               if ( ! started ) {
                 started = printStartShotToTro( pw, ref_item, list, vt_series );
               }
-	      pw.format( sw.toString() );
+	      pw.print( sw.toString() );
               sw = new StringWriter();
               psw = new PrintWriter( sw );
               lrud = computeLRUD( ref_item, list, TDSetting.mVTopoLrudAtFrom );
@@ -4952,7 +4952,7 @@ public class TDExporter
               if ( ! started ) {
                 started = printStartShotToTro( pw, ref_item, list, vt_series );
               }
-	      pw.format( sw.toString() );
+	      pw.print( sw.toString() );
               sw = new StringWriter();
               psw = new PrintWriter( sw );
               lrud = computeLRUD( ref_item, list, TDSetting.mVTopoLrudAtFrom );
@@ -4970,11 +4970,11 @@ public class TDExporter
         if ( ! started ) {
           started = printStartShotToTro( pw, ref_item, list, vt_series );
         }
-	pw.format( sw.toString() );
+	pw.print( sw.toString() );
         lrud = computeLRUD( ref_item, list, TDSetting.mVTopoLrudAtFrom );
         printShotToTro( pw, ref_item, leg, lrud, vt_series );
       } else {
-	pw.format( sw.toString() );
+	pw.print( sw.toString() );
       }
 
       bw.flush();
@@ -5162,7 +5162,7 @@ public class TDExporter
           } else { // only TO station
             if ( leg.mCnt > 0 && ref_item != null ) {
               if ( ! started ) started = printStartShotToTrox( pw, ref_item, list, vt_series ); // , ref, suiv );
-              pw.format( sw.toString() );
+              pw.print( sw.toString() );
               sw = new StringWriter();
               psw = new PrintWriter( sw );
               if ( diving ) {
@@ -5187,7 +5187,7 @@ public class TDExporter
           if ( TDString.isNullOrEmpty( to ) ) { // splay shot
             if ( leg.mCnt > 0 && ref_item != null ) { // write pervious leg shot
               if ( ! started ) started = printStartShotToTrox( pw, ref_item, list, vt_series ); // , ref, suiv );
-              pw.format( sw.toString() );
+              pw.print( sw.toString() );
               sw = new StringWriter();
               psw = new PrintWriter( sw );
               if ( diving ) {
@@ -5210,7 +5210,7 @@ public class TDExporter
           } else {
             if ( leg.mCnt > 0 && ref_item != null ) {
               if ( ! started ) started = printStartShotToTrox( pw, ref_item, list, vt_series ); // , ref, suiv );
-              pw.format( sw.toString() );
+              pw.print( sw.toString() );
               sw = new StringWriter();
               psw = new PrintWriter( sw );
               if ( diving ) {
@@ -5230,7 +5230,7 @@ public class TDExporter
       }
       if ( leg.mCnt > 0 && ref_item != null ) {
         if ( ! started ) started = printStartShotToTrox( pw, ref_item, list, vt_series ); // , ref, suiv );
-        pw.format( sw.toString() );
+        pw.print( sw.toString() );
         if ( diving ) {
           printShotToTroxDiving( pw, ref_item, leg, vt_series ); // , ref, suiv );
         } else {
@@ -5238,7 +5238,7 @@ public class TDExporter
           printShotToTrox( pw, ref_item, leg, lrud, vt_series ); // , ref, suiv );
         }
       } else {
-        pw.format( sw.toString() );
+        pw.print( sw.toString() );
       }
       pw.format("</Param>\r\n");
       pw.format("</Mesures>\r\n");
