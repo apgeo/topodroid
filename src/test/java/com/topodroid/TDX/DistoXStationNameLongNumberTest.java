@@ -15,6 +15,7 @@ public class DistoXStationNameLongNumberTest
     assertEquals( "A20261207002", DistoXStationName.incrementName( "A20261207001" ) );
     assertEquals( "20261207002",  DistoXStationName.incrementName( "20261207001" ) );
     assertEquals( "A2147483648",  DistoXStationName.incrementName( "A2147483647" ) );
+    assertEquals( "leading zeros kept", "A00020261207002", DistoXStationName.incrementName( "A00020261207001" ) );
   }
 
   @Test public void compareBeyondTheIntRange()
