@@ -4552,7 +4552,8 @@ B DISTOX_SAP5_BIT16_BUG true
               setPreference( editor, kay, ( mUnitLocation == TDUtil.DDMMSS ? "ddmmss" : "degrees" ) );
               break;
             case "DISTOX_CRS":
-              mCRS = value; setPreference( editor, kay, mCRS );
+              mCRS = line.substring( line.indexOf( kay ) + kay.length() ).trim(); // the CRS name can have spaces and commas
+              setPreference( editor, kay, mCRS );
               break;
             case "DISTOX_NEG_ALTITUDE":
               mNegAltitude = Boolean.parseBoolean( value ); setPreference( editor, kay,   mNegAltitude );
