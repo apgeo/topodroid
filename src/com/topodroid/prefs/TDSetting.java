@@ -2208,6 +2208,7 @@ public class TDSetting
   private static String setBeepLength( int length )
   {
     if ( length < 100 ) { mBeepLength = 100; return "100"; }
+    mBeepLength = length;
     return null;
   }
 
