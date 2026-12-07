@@ -54,7 +54,8 @@ public class TDExporterTrbFixStationTest
   private String fixLine( String fixedStation, boolean jb, String[][] legs )
   {
     TDSetting.TRobotJB = jb;
-    long sid = mData.setSurvey( "Pestera Inventata " + ( ++ mCount ), SurveyInfo.DATAMODE_NORMAL );
+    // a name no other test class uses: the database file is shared by the test classes of a run
+    long sid = mData.setSurvey( "Pestera Inventata Trb " + ( ++ mCount ), SurveyInfo.DATAMODE_NORMAL );
     assertTrue( "setSurvey returned " + sid, sid > 0 );
     ArrayList< ParserShot > shots = new ArrayList<>();
     for ( String[] leg : legs ) shots.add( new ParserShot( leg[0], leg[1], 5.0f, 10.0f, 2.0f, 0.0f, 1, 0, false, false, false, "" ) );
