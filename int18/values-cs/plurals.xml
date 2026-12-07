@@ -46,7 +46,7 @@
     <item quantity="few">Trilaterace úspěšná: %1$d shluky</item>
     <item quantity="other">Trilaterace úspěšná: %1$d shluků</item>
   </plurals>
-  <plurals name="export_data_batch">
-  </plurals>
+  <!-- TODO plurals name="export_data_batch">
+  </plurals -->
 
 </resources>
