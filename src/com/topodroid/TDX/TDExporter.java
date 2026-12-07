@@ -3287,7 +3287,12 @@ public class TDExporter
           // TDLog.v( "TROBOT export - fixed " + fixed.name + " " + fixed.lng + " " + fixed.lat + " " + fixed.h_geo );
           // get TR-station from fixed name
           int pos = fixed.name.indexOf('.');
-          int st = (pos < 0)? Integer.parseInt( fixed.name ) : Integer.parseInt( fixed.name.substring( pos+1 ) );
+          int st = 0; // name not a number
+          try {
+            st = (pos < 0)? Integer.parseInt( fixed.name ) : Integer.parseInt( fixed.name.substring( pos+1 ) );
+          } catch ( NumberFormatException e ) {
+            TDLog.e("TROBOT fixed station not numeric " + fixed.name );
+          }
           if ( TDSetting.TRobotJB ) {
             pw.format(Locale.US, "    -5\t1\t%.7f\t%.7f\t%.2f\t1\t0\t%d\r", fixed.lng, fixed.lat, fixed.h_geo, st ); // series=1 point=0 (station)
           } else {
