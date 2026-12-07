@@ -294,8 +294,8 @@ public class Parser3d extends TglParser
         break;
       case 0x02: // days, span
         mDays1 = Endian.readShort( dis, int16 );
-        int span = Endian.readShort( dis, int16 );
-        mDays2 = mDays1 + span;
+        int span = dis.readUnsignedByte(); // the span is one byte: days2 = days1 + span + 1
+        mDays2 = mDays1 + span + 1;
         // TDLog.v("3d Date days 2" );
         break;
       case 0x03: // days, days
