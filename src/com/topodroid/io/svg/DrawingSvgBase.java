@@ -22,6 +22,7 @@ import com.topodroid.math.Point2D;
 import com.topodroid.prefs.TDSetting;
 
 import com.topodroid.TDX.TDPath;
+import com.topodroid.TDX.TDExporter;
 import com.topodroid.TDX.DrawingStationUser;
 import com.topodroid.TDX.DrawingStationName;
 import com.topodroid.TDX.DrawingPointPath;
@@ -355,6 +356,7 @@ public class DrawingSvgBase
    */
   static private void toSvgName( PrintWriter pw, String name, String color, float x, float y )
   {
+    name = TDExporter.toXml( name );
     pw.format("<g id=\"station-%s\">\n", name);
     // if ( TDSetting.mCanClass ) { // FIXME_CLASS
       pw.format("<text class=\"stations\" fill=\"%s\" stroke=\"%s\" id=\"s-%s\"", color, color, name ); // was without stroke
@@ -1054,7 +1056,7 @@ public class DrawingSvgBase
     //   pw.format(Locale.US, " style=\"fill:black;stroke:black;stroke-width:%.2f\"", TDSetting.mSvgLabelStroke * scale );
     // }
     printMatrix( pw, c, s, (xoff+point.cx), (yoff+point.cy) );
-    pw.format( " >%s</text>\n", text );
+    pw.format( " >%s</text>\n", TDExporter.toXml( text ) );
   }
 
   // /** write a label to a writer

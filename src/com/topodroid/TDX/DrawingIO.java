@@ -2527,7 +2527,7 @@ public class DrawingIO
             StringWriter sb = new StringWriter();
             PrintWriter  pb = new PrintWriter( sb );
             // special toCsurvey for cross-section points
-            pb.format("sectiontext=\"%s\" sectionname=\"%s\" ", ( ( section.nick == null || section.nick.length() == 0 )? section.name : section.nick ), section.name );
+            pb.format("sectiontext=\"%s\" sectionname=\"%s\" ", TDExporter.toXml( ( section.nick == null || section.nick.length() == 0 )? section.name : section.nick ), section.name );
             if ( section.name.startsWith("xs-") || section.name.startsWith("xh-") ) {
               pb.format("station=\"%s\" ", section.name.substring(3) ); // == section.start
             } else {

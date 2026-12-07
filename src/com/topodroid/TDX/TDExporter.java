@@ -256,7 +256,7 @@ public class TDExporter
     pw.format("      </attachments>\n");
   }
 
-  private static String toXml( String s )
+  public static String toXml( String s )
   { 
     return s.replaceAll("&", "&amp;").replaceAll("\"", "&quot;").replaceAll(">", "&gt;").replaceAll("<", "&lt;").replaceAll("\'", "&apos;"); 
   }
