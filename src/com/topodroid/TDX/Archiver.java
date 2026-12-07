@@ -321,9 +321,10 @@ public class Archiver
         if ( symbol.isEnabled() ) {
           String filename = symbol.getThName(); // 2023-01-31 this is already deprifixed_u
           // THERION-U: filename = Symbol.deprefix_u( filename );
-          String filepath = type + "/" + filename;
+          File symbolfile = TDFile.getPrivateFile( type, filename );
+          String filepath = symbolfile.getPath(); // full pathname: the entry is read from it
           // TDLog.v( "ZIP symbols compress " + type + " " + filepath );
-          addOptionalEntry( zos, TDFile.getPrivateFile( type, filename ), filepath );
+          addOptionalEntry( zos, symbolfile, filepath );
         }
       }
     } catch ( FileNotFoundException e ) {
@@ -455,15 +456,15 @@ public class Archiver
       if ( TDLevel.overExpert && TDSetting.mZipWithSymbols ) {
         File file = TDFile.getExternalFile( null, "points.zip" );
         if ( compressSymbols( file, BrushManager.getPointLib(), TDPath.getSymbolPointDirname() ) )  {
-          addOptionalEntry( zos, file, "points.zip" );
+          addOptionalEntry( zos, file, file.getPath() );
         }
         file = TDFile.getExternalFile( null, "lines.zip" );
         if ( compressSymbols( file, BrushManager.getLineLib(), TDPath.getSymbolLineDirname() ) )  {
-          addOptionalEntry( zos, file, "lines.zip" );
+          addOptionalEntry( zos, file, file.getPath() );
         }
         file = TDFile.getExternalFile( null, "areas.zip" );
         if ( compressSymbols( file, BrushManager.getAreaLib(), TDPath.getSymbolAreaDirname() ) )  {
-          addOptionalEntry( zos, file, "areas.zip" );
+          addOptionalEntry( zos, file, file.getPath() );
         }
       }
 
