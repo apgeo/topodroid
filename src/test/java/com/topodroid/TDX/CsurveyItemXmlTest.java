@@ -16,8 +16,11 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import javax.xml.parsers.DocumentBuilderFactory;
 
+import org.junit.After;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -54,6 +57,8 @@ public class CsurveyItemXmlTest
     }
   }
 
+  @After public void tearDown() { BrushManager.mPointLib = null; }
+
   @Test public void labelTextAndOptionsAreEscaped()
   {
     DrawingLabelPath label = new DrawingLabelPath( TEXT, 10, 20, 0, OPTIONS, 0 );
@@ -86,5 +91,46 @@ public class CsurveyItemXmlTest
     Element att = (Element)e.getElementsByTagName( "attachment" ).item( 0 );
     assertEquals( "audio dataformat", "0", att.getAttribute( "dataformat" ) );
     assertTrue( "audio data", att.getAttribute( "data" ).length() > 0 );
+  }
+
+  @Test public void lineOptionsAreEscaped()
+  {
+    DrawingLinePath line = new DrawingLinePath( 0, 0, 0 );
+    line.addStartPoint( 0, 0 );
+    line.addPoint( 20, 0 );
+    line.addPoint( 40, 10 );
+    line.setOptions( OPTIONS );
+    Element e = item( "line", pw -> line.toTCsurvey( pw, SURVEY, "PESTERA", "", null ) );
+    assertEquals( "line options", OPTIONS, e.getAttribute( "options" ) );
+  }
+
+  @Test public void areaOptionsAreEscaped()
+  {
+    DrawingAreaPath area = new DrawingAreaPath( 0, 1, "a", true, 0 );
+    area.addStartPoint( 0, 0 );
+    area.addPoint( 20, 0 );
+    area.addPoint( 20, 20 );
+    area.setOptions( OPTIONS );
+    Element e = item( "area", pw -> area.toTCsurvey( pw, SURVEY, "PESTERA", "", null ) );
+    assertEquals( "area options", OPTIONS, e.getAttribute( "options" ) );
+  }
+
+  @Test public void xsectionNicknameIsEscaped()
+  {
+    TDInstance.setContext( RuntimeEnvironment.getApplication() );
+    SymbolPointLibrary lib = new SymbolPointLibrary();
+    lib.mPointSectionIndex = 0;
+    BrushManager.mPointLib = lib;
+    PlotInfo section = new PlotInfo();
+    section.name  = "xx1";
+    section.nick  = TEXT;
+    section.start = "1";
+    section.view  = "2";
+    List< PlotInfo > all = new ArrayList<>();
+    all.add( section );
+    List< DrawingPath > paths = new ArrayList<>();
+    paths.add( new DrawingPointPath( 0, 10, 20, 0, null, "-scrap pestera_inventata-xx1", 0 ) );
+    Element e = item( "section point", pw -> DrawingIO.doExportAsTCsx( pw, SURVEY, "PESTERA", "", null, paths, all, new ArrayList< PlotInfo >() ) );
+    assertEquals( "x-section nickname", TEXT, e.getAttribute( "sectiontext" ) );
   }
 }
