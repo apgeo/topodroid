@@ -71,4 +71,13 @@ public class ImportWallsPartialTest
     ImportWallsTask task = importSrv( LEGS );
     assertFalse( "complete import reported as partial", task.mPartial );
   }
+
+  // the header TopoDroid's own Walls export writes: the parser does not know "Meters" nor "A=Degrees" and marks the
+  // import partial, so the warning shows on the re-import of TopoDroid's own files. This case documents that, and
+  // is expected to turn red when the #Units handling is fixed.
+  @Test public void topoDroidOwnHeaderIsPartialToday()
+  {
+    ImportWallsTask task = importSrv( "#Units Meters A=Degrees\n" + LEGS );
+    assertTrue( "TopoDroid's own #Units line is not reported as partial any more: update this test", task.mPartial );
+  }
 }
