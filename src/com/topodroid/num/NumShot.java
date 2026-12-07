@@ -54,10 +54,11 @@ public class NumShot
 
   /** reset the average leg values
    * @param d   length
-   * @param b   azimuth
+   * @param b   azimuth (with the declination, as returned by bearing())
    * @param c   clino
+   * @note the average leg stores the vector without the declination, which bearing() adds back
    */
-  void reset( float d, float b, float c ) { mAvgLeg.set( d, b, c ); }
+  void reset( float d, float b, float c ) { mAvgLeg.set( d, b - mAvgLeg.mDecl, c ); }
 
   /** @return the shot first block
    */
