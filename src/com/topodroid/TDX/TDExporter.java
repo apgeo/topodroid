@@ -3281,6 +3281,8 @@ public class TDExporter
         pw.format( "    -6\t1\t1\t1\t1\r\n" );
       }
 
+      TrbStruct trb = makeTrbStations( list ); // TopoRobot station names, also for the fixes
+
       List< FixedInfo > fixeds = data.selectAllFixed( sid, TDStatus.NORMAL );
       if ( fixeds.size() > 0 ) {
         for ( FixedInfo fixed : fixeds ) {
@@ -3293,10 +3295,17 @@ public class TDExporter
           } catch ( NumberFormatException e ) {
             TDLog.e("TROBOT fixed station not numeric " + fixed.name );
           }
+          int sr = 1; // series=1 point=0 if the fixed station is not on a leg
+          int pt = 0;
+          String trb_name = trb.get( fixed.name );
+          if ( trb_name != null ) {
+            sr = getTrbSeries( trb_name );
+            pt = getTrbStation( trb_name );
+          }
           if ( TDSetting.TRobotJB ) {
-            pw.format(Locale.US, "    -5\t1\t%.7f\t%.7f\t%.2f\t1\t0\t%d\r", fixed.lng, fixed.lat, fixed.h_geo, st ); // series=1 point=0 (station)
+            pw.format(Locale.US, "    -5\t1\t%.7f\t%.7f\t%.2f\t%d\t%d\t%d\r", fixed.lng, fixed.lat, fixed.h_geo, sr, pt, st ); // series point (station)
           } else {
-            pw.format(Locale.US, "    -5\t1\t1\t1\t1\t%.7f\t%.7f\t%.2f\t1\t0\t%d\r\n", fixed.lng, fixed.lat, fixed.h_geo, st ); // series=1 point=0 (station)
+            pw.format(Locale.US, "    -5\t1\t1\t1\t1\t%.7f\t%.7f\t%.2f\t%d\t%d\t%d\r\n", fixed.lng, fixed.lat, fixed.h_geo, sr, pt, st ); // series point (station)
           }
         }
       } else {
@@ -3359,7 +3368,7 @@ public class TDExporter
         pw.format(Locale.US, "    -1\t1\t1\t1\t1\t360\t360\t0.10\t1\t1\t100\t0\r\n" ); 
       }
       
-      TrbStruct trb = makeTrbStations( list );
+      // TrbStruct trb = makeTrbStations( list ); // made before the fixes
       // at this point mTrbSeries is populated.
 
       writeTrbSeries1( pw, list, trb, comment );
