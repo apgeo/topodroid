@@ -26,6 +26,7 @@ import org.robolectric.RuntimeEnvironment;
 @RunWith(RobolectricTestRunner.class)
 public class TDExporterTrbFixStationTest
 {
+  private static int mCount = 0; // one survey per export, the database is shared by the tests of the class
   private DataHelper mData;
   private boolean mJB;
 
@@ -47,12 +48,16 @@ public class TDExporterTrbFixStationTest
   /** @return the -5 line of the TopoRobot export of an invented survey with a fix on the given station */
   private String fixLine( String fixedStation, boolean jb )
   {
+    return fixLine( fixedStation, jb, new String[][] { { "A0", "A1" }, { "A1", "A2" } } );
+  }
+
+  private String fixLine( String fixedStation, boolean jb, String[][] legs )
+  {
     TDSetting.TRobotJB = jb;
-    long sid = mData.setSurvey( "Pestera Inventata " + fixedStation + ( jb ? " jb" : "" ), SurveyInfo.DATAMODE_NORMAL );
+    long sid = mData.setSurvey( "Pestera Inventata " + ( ++ mCount ), SurveyInfo.DATAMODE_NORMAL );
     assertTrue( "setSurvey returned " + sid, sid > 0 );
     ArrayList< ParserShot > shots = new ArrayList<>();
-    shots.add( new ParserShot( "A0", "A1", 5.0f, 10.0f,  2.0f, 0.0f, 1, 0, false, false, false, "" ) );
-    shots.add( new ParserShot( "A1", "A2", 4.0f, 20.0f, -3.0f, 0.0f, 1, 0, false, false, false, "" ) );
+    for ( String[] leg : legs ) shots.add( new ParserShot( leg[0], leg[1], 5.0f, 10.0f, 2.0f, 0.0f, 1, 0, false, false, false, "" ) );
     mData.insertImportShots( sid, 1, shots );
     long fid = mData.insertFixed( sid, -1L, fixedStation, 10.0, 45.0, 500.0, 450.0, "", TDStatus.NORMAL, 0, 0.0, 0.0 );
     assertTrue( "insertFixed returned " + fid, fid >= 0 );
@@ -80,5 +85,25 @@ public class TDExporterTrbFixStationTest
   {
     String line = fixLine( "A0", false );
     assertTrue( "fix on A0 must be on 1.0: " + line, line.contains( "450.00\t1\t0\t" ) );
+  }
+
+  @Test public void topoRobotNamesKeepTheirSeriesAndPoint()
+  {
+    String line = fixLine( "2.3", false, new String[][] { { "1.0", "1.1" }, { "1.1", "2.1" }, { "2.1", "2.2" }, { "2.2", "2.3" } } );
+    assertTrue( "fix on 2.3 must be on 2.3: " + line, line.contains( "450.00\t2\t3\t" ) );
+  }
+
+  @Test public void fixOnASecondSeriesStation()
+  {
+    // A1 has two branches: the second one becomes series 2 (2.1, 2.2)
+    String line = fixLine( "B2", false, new String[][] { { "A0", "A1" }, { "A1", "A2" }, { "A1", "B1" }, { "B1", "B2" } } );
+    assertTrue( "fix on B2 must not be on 1.0: " + line, ! line.contains( "450.00\t1\t0\t" ) );
+    assertTrue( "fix on B2 must be on series 2: " + line, line.contains( "450.00\t2\t" ) );
+  }
+
+  @Test public void fixOnAStationWithNoLegStaysOnTheFirstStation()
+  {
+    String line = fixLine( "Z9", false );
+    assertTrue( "fix on a station with no leg stays on 1.0: " + line, line.contains( "450.00\t1\t0\t" ) );
   }
 }
