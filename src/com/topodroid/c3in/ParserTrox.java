@@ -192,7 +192,7 @@ public class ParserTrox extends TglParser
           mLength  = getFloatValue("Long=\"", line, 0) * ul; 
           mBearing = angle( getFloatValue("Az=\"", line, 0), ub, dmb); 
           mClino   = angle( getFloatValue("Pte=\"", line, 0), uc, dmc);
-          if ( mApplyDeclination ) mBearing += mDeclination;
+          if ( mApplyDeclination && mDeclination < 720 ) mBearing += mDeclination; // 999: Declin not given
           while ( mBearing < 0 ) mBearing += 360;
           while ( mBearing >= 360 ) mBearing -= 360;
           if ( ! isSplay ) {
@@ -247,7 +247,7 @@ public class ParserTrox extends TglParser
             }
           }
           inVisee = false;
-        } else if ( line.startsWith("<Param>") && inMesures ) {
+        } else if ( line.startsWith("<Param") && inMesures ) {
           if ( "Deca".equals( getValue( "InstrDist=\"", line ) ) ) {
             ub = 1; dmb = false;
             uc = 1; dmc = false;
