@@ -2873,8 +2873,13 @@ public class DrawingIO
           switch ( what ) {
             case 'V':
               version = dis.readInt();
+              if ( version > TDVersion.VERSION_TDR ) { // newer file: not remapped
+                TDLog.e( "ERROR " + filename + " version " + version + " - xsections not remapped" );
+                todo = -1;
+                break;
+              }
               dos.write('V');
-              dos.writeInt( version );
+              dos.writeInt( TDVersion.VERSION_TDR ); // the items are written back in the current format
               break;
             case 'I': // plot info: bounding box
               dos.write('I');
