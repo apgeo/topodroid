@@ -4079,7 +4079,7 @@ B DISTOX_SAP5_BIT16_BUG true
               break;
             case "DISTOX_TEXT_SIZE":
               size = Integer.parseInt( value );
-              if ( size >= 0 ) setTextSize( size ); setPreference( editor, kay, mTextSize );
+              if ( size >= 0 ) { setTextSize( size ); setPreference( editor, kay, size ); } // mTextSize is scaled by the display density
               break;
             case "DISTOX_SYMBOL_SIZE":
               fsize = Float.parseFloat( value );
