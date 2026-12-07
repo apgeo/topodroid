@@ -2074,8 +2074,8 @@ public class DrawingIO
         DataInputStream dis = TDFile.getTopoDroidFileInputStream( TDPath.getTdrFileWithExt( xsection.name ) );
         if ( dis != null ) {
           dataStreamToTherion( dis, out, null, null, false, true, xsection.x, xsection.y, xsection.name );
+          dis.close();
         }
-        dis.close();
       } catch ( IOException e ) { 
         e.printStackTrace();
       }
