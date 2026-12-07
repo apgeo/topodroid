@@ -1251,6 +1251,7 @@ public class GMActivity extends MyActivity
       if ( TDInstance.cid >= 0 ) {
         setTitle( R.string.calib_compute_coeffs );
         setTitleColor( TDColor.COMPUTE );
+        enableWrite( false ); // re-enabled only if the computation converges
         // 2024-01-15 commented
         // if ( mAlgo == CalibInfo.ALGO_AUTO ) { 
         //   mAlgo = ( TDSetting.mCalibAlgo != CalibInfo.ALGO_AUTO ) ? TDSetting.mCalibAlgo : CalibInfo.ALGO_LINEAR;
