@@ -2,6 +2,7 @@ package com.topodroid.dev.cavway;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import java.lang.reflect.Method;
 import java.time.Duration;
@@ -56,6 +57,18 @@ public class CavwayMemoryWaitTest
     t.join( 3000 );
     assertFalse( "memory wait still running 3 s after the link dropped", t.isAlive() );
     assertEquals( "wait result", Boolean.FALSE, res[0] );
+  }
+
+  @Test public void replyInTimeEndsTheWait() throws Exception
+  {
+    mComm.mBTConnected = true;
+    Object[] res = new Object[1];
+    Thread t = startWait( res );
+    Thread.sleep( 200 );
+    mComm.syncClearReadingMemory(); // what handleOneMemory does when the reply arrives
+    t.join( 1000 );
+    assertFalse( "memory wait still running after the reply", t.isAlive() );
+    assertTrue( "wait result " + res[0], res[0] == null || Boolean.TRUE.equals( res[0] ) ); // null: old void method
   }
 
   @Test public void waitEndsWhenTheReplyIsLost() throws Exception
