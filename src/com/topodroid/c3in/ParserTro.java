@@ -47,9 +47,9 @@ public class ParserTro extends TglParser
   double ul = 1;  // units factor [m]
   double ub = 1;  // dec.deg
   double uc = 1;  // dec.deg
-  int dir_w = 1;  // width direction (read but not used)
-  int dir_b = 1;  // bearing direction (read but not used)
-  int dir_c = 1;  // clino direction (read but not used)
+  int dir_w = 1;  // width direction
+  int dir_b = 1;  // bearing direction
+  int dir_c = 1;  // clino direction
 
   public ParserTro( TopoGL app, InputStreamReader isr, String name ) throws ParserException
   {
@@ -237,6 +237,8 @@ public class ParserTro extends TglParser
                 double ber = angle( Double.parseDouble(vals[idx]), ub, dmb);
                 idx = TDString.nextIndex( vals, idx );
                 double cln = angle( Double.parseDouble(vals[idx]), uc, dmc); 
+                if ( dir_b < 0 ) ber = ( ber < 180 )? ber + 180 : ber - 180; // inverse compass: reading taken from the TO station
+                if ( dir_c < 0 ) cln = -cln; // inverse clino
                 if ( splay ) {
                   if ( mSplayUse > SPLAY_USE_SKIP ) {
                     splays.add( new Cave3DShot( from, from + cnt_splay, len, ber, cln, 0, millis, mColor ) );
@@ -250,11 +252,11 @@ public class ParserTro extends TglParser
                   if ( mSplayUse > SPLAY_USE_SKIP ) {
                     idx = TDString.nextIndex( vals, idx );
 	            len = vals[idx].equals("*")? -1 : Double.parseDouble(vals[idx]) * ul; 
-	            if ( len > 0 ) splays.add( new Cave3DShot( station, station+"-L", len, ber-90, 0, 0, millis, mColor ) );
+	            if ( len > 0 ) splays.add( new Cave3DShot( station, station+"-L", len, ber-90*dir_w, 0, 0, millis, mColor ) );
                     
                     idx = TDString.nextIndex( vals, idx );
 	            len = vals[idx].equals("*")? -1 : Double.parseDouble(vals[idx]) * ul; 
-	            if ( len > 0 ) splays.add( new Cave3DShot( station, station+"-R", len, ber+90, 0, 0, millis, mColor ) );
+	            if ( len > 0 ) splays.add( new Cave3DShot( station, station+"-R", len, ber+90*dir_w, 0, 0, millis, mColor ) );
 
                     idx = TDString.nextIndex( vals, idx );
 	            len = vals[idx].equals("*")? -1 : Double.parseDouble(vals[idx]) * ul; 

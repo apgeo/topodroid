@@ -192,6 +192,8 @@ public class ParserTrox extends TglParser
           mLength  = getFloatValue("Long=\"", line, 0) * ul; 
           mBearing = angle( getFloatValue("Az=\"", line, 0), ub, dmb); 
           mClino   = angle( getFloatValue("Pte=\"", line, 0), uc, dmc);
+          if ( dir_b < 0 ) mBearing += 180; // inverse compass: reading taken from the TO station
+          if ( dir_c < 0 ) mClino = -mClino; // inverse clino
           if ( mApplyDeclination && mDeclination < 720 ) mBearing += mDeclination; // 999: Declin not given
           while ( mBearing < 0 ) mBearing += 360;
           while ( mBearing >= 360 ) mBearing -= 360;
@@ -220,8 +222,8 @@ public class ParserTrox extends TglParser
               ++ cnt_shot;
               if ( mSplayUse > SPLAY_USE_SKIP ) {
                 String station = (splayAtFrom || isSplay)? mFrom : mTo;
-	        if ( mLeft  > 0 ) splays.add( new Cave3DShot( station, station+"-L", mLeft,  mBearing-90, 0, 0, millis, mColor ) );
-	        if ( mRight > 0 ) splays.add( new Cave3DShot( station, station+"-R", mRight, mBearing+90, 0, 0, millis, mColor ) );
+	        if ( mLeft  > 0 ) splays.add( new Cave3DShot( station, station+"-L", mLeft,  mBearing-90*dir_w, 0, 0, millis, mColor ) );
+	        if ( mRight > 0 ) splays.add( new Cave3DShot( station, station+"-R", mRight, mBearing+90*dir_w, 0, 0, millis, mColor ) );
 	        if ( mUp    > 0 ) splays.add( new Cave3DShot( station, station+"-U", mUp,    mBearing,   90, 0, millis, mColor ) );
 	        if ( mDown  > 0 ) splays.add( new Cave3DShot( station, station+"-D", mDown,  mBearing,  -90, 0, millis, mColor ) );
               }
@@ -239,8 +241,8 @@ public class ParserTrox extends TglParser
               ++ cnt_shot;
               if ( mSplayUse > SPLAY_USE_SKIP ) {
                 String station = (splayAtFrom || isSplay)? mFrom : mTo;
-	        if ( mLeft  > 0 ) splays.add( new Cave3DShot( station, station+"-L", mLeft,  mBearing-90, 0, 0, millis, mColor ) );
-	        if ( mRight > 0 ) splays.add( new Cave3DShot( station, station+"-R", mRight, mBearing+90, 0, 0, millis, mColor ) );
+	        if ( mLeft  > 0 ) splays.add( new Cave3DShot( station, station+"-L", mLeft,  mBearing-90*dir_w, 0, 0, millis, mColor ) );
+	        if ( mRight > 0 ) splays.add( new Cave3DShot( station, station+"-R", mRight, mBearing+90*dir_w, 0, 0, millis, mColor ) );
 	        if ( mUp    > 0 ) splays.add( new Cave3DShot( station, station+"-U", mUp,    mBearing,   90, 0, millis, mColor ) );
 	        if ( mDown  > 0 ) splays.add( new Cave3DShot( station, station+"-D", mDown,  mBearing,  -90, 0, millis, mColor ) );
               }
@@ -276,9 +278,9 @@ public class ParserTrox extends TglParser
           if ( ( value = getValue( "DeclinAuto=\"", line ) ) != null ) {
             mApplyDeclination = value.equals("M");
           }
-          if ( "Inv".equals( getValue( "SensDir=\"", line ) ) ) dir_b = -1;
-          if ( "Inv".equals( getValue( "SensPte=\"", line ) ) ) dir_c = -1;
-          if ( "Inv".equals( getValue( "SensLar=\"", line ) ) ) dir_w = -1;
+          dir_b = ( "Inv".equals( getValue( "SensDir=\"", line ) ) )? -1 : 1;
+          dir_c = ( "Inv".equals( getValue( "SensPte=\"", line ) ) )? -1 : 1;
+          dir_w = ( "Inv".equals( getValue( "SensLar=\"", line ) ) )? -1 : 1;
           if ( ( value = getValue( "DimPt=\"", line ) ) != null ) {
             if ( value.equals("Inc") ) {
               // FIXME isSplay at next station: Which ???
