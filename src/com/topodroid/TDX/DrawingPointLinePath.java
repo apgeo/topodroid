@@ -849,7 +849,7 @@ public class DrawingPointLinePath extends DrawingPath
       } else {
 	delta += TDMath.sqrt( (x3-x0)*(x3-x0) + (y3-y0)*(y3-y0) );
         // TDLog.v( "X " + x3 + " Y " + y3 + " Delta " + delta );
-	if ( delta > TDSetting.mBezierStep ) {
+	if ( delta > TDSetting.mBezierStep || pt.mNext == null ) { // always write the last point
           pt.toTherion( pw );
 	  delta = 0;
 	}
