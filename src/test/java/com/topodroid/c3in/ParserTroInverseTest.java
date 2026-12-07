@@ -1,6 +1,7 @@
 package com.topodroid.c3in;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 import com.topodroid.TDX.Cave3DShot;
 
@@ -118,5 +119,39 @@ public class ParserTroInverseTest
   {
     ParserTrox parser = new ParserTrox( null, reader( TROX ), "buca_esempio.trox" );
     assertForward( parser.getShots(), parser.getSplays() );
+  }
+
+  // the .trox section parameters themselves: grads, a declination applied by VisualTopo ("M"), and a section that
+  // asks for the declination without giving one (it must not turn the bearings by the reader's 999 placeholder)
+  private static final String TROX_PARAMS =
+    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+    "<VisualTopo>\n" +
+    "<Mesures>\n" +
+    "<Param InstrDist=\"Deca\" UnitDir=\"Gra\" InstrPte=\"Clino\" UnitPte=\"Degd\" SensDir=\"Dir\" SensPte=\"Dir\" SensLar=\"Dir\" DimPt=\"Inc\" Declin=\"0.0000\" DeclinAuto=\"M\">\n" +
+    "<Visee Dep=\"A0\" Arr=\"A1\" Long=\"10.00\" Az=\"111.1111\" Pte=\"-5.00\" />\n" +
+    "</Param>\n" +
+    "<Param InstrDist=\"Deca\" UnitDir=\"Degd\" InstrPte=\"Clino\" UnitPte=\"Degd\" SensDir=\"Dir\" SensPte=\"Dir\" SensLar=\"Dir\" DimPt=\"Inc\" Declin=\"2.0000\" DeclinAuto=\"M\">\n" +
+    "<Visee Dep=\"A1\" Arr=\"A2\" Long=\"10.00\" Az=\"98.00\" Pte=\"-5.00\" />\n" +
+    "</Param>\n" +
+    "<Param InstrDist=\"Deca\" UnitDir=\"Degd\" InstrPte=\"Clino\" UnitPte=\"Degd\" SensDir=\"Dir\" SensPte=\"Dir\" SensLar=\"Dir\" DimPt=\"Inc\" DeclinAuto=\"M\">\n" +
+    "<Visee Dep=\"A2\" Arr=\"A3\" Long=\"10.00\" Az=\"100.00\" Pte=\"-5.00\" />\n" +
+    "</Param>\n" +
+    "</Mesures>\n" +
+    "</VisualTopo>\n";
+
+  @Test public void troxSectionParametersAreRead() throws Exception
+  {
+    ParserTrox parser = new ParserTrox( null, reader( TROX_PARAMS ), "buca_esempio.trox" );
+    assertEquals( "grads", 100.0, deg360( leg( parser.getShots(), "A1" ).ber ), 1e-3 );
+    assertEquals( "declination", 100.0, deg360( leg( parser.getShots(), "A2" ).ber ), 1e-3 );
+    assertEquals( "declination asked but not given", 100.0, deg360( leg( parser.getShots(), "A3" ).ber ), 1e-3 );
+  }
+
+  @Test public void troInverseBearingStaysBelow360() throws Exception
+  {
+    ParserTro parser = new ParserTro( null, reader( TRO ), "buca_esempio.tro" );
+    for ( Cave3DShot sh : parser.getShots() ) {
+      assertTrue( "bearing of " + sh.to + " out of [0,360): " + ( sh.ber / DEG ), sh.ber >= 0 && sh.ber < 2 * Math.PI );
+    }
   }
 }
