@@ -21,9 +21,9 @@ import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowToast;
 
 // Batch export ends with a toast built from the plural export_data_batch, inside a plain Thread.
-// A translation can carry that plural with no items (Czech does): getQuantityString then throws
-// and, with nobody to catch it in that thread, the process dies. The export must end with a
-// toast in such a language, not with an uncaught exception.
+// A translation that carries that plural with no items makes getQuantityString throw and, with
+// nobody to catch it in that thread, the process dies. In Czech the export must end with a toast
+// (the English text while the plural is not translated), not with an uncaught exception.
 @RunWith(RobolectricTestRunner.class)
 @Config(qualifiers = "cs")
 public class MainWindowBatchExportPluralTest
@@ -54,6 +54,8 @@ public class MainWindowBatchExportPluralTest
       Thread.sleep( 50 );
     }
     assertTrue( "export thread died: " + mUncaught, mUncaught.isEmpty() );
-    assertNotNull( "no toast at the end of the batch export", ShadowToast.getTextOfLatestToast() );
+    String toast = ShadowToast.getTextOfLatestToast();
+    assertNotNull( "no toast at the end of the batch export", toast );
+    assertTrue( "toast without format name and count: " + toast, toast.contains( "Therion" ) && toast.contains( "0" ) );
   }
 }
