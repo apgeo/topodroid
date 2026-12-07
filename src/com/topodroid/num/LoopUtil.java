@@ -11,6 +11,8 @@
  */
 package com.topodroid.num;
 
+import com.topodroid.util.TDLog;
+
 class LoopUtil
 {
 
@@ -84,7 +86,8 @@ class LoopUtil
   // identify a set of independent columns in the incidence matrix
   // and permute the columns of A
   // return the permutation ie the indices of first column, second, and so on
-  private static void independentColumns( int[] A, int nc, int ne, int[] permutation )
+  // return false if a row has no independent column
+  private static boolean independentColumns( int[] A, int nc, int ne, int[] permutation )
   {
     for ( int k=0; k<ne; ++k ) permutation[k] = k;
     int k1 = nc;
@@ -94,10 +97,12 @@ class LoopUtil
         if ( A[ i*ne + k ] != 0 ) break;
       }
       for ( ; k<ne; ++k ) {
+        if ( A[ i*ne + k ] == 0 ) continue; // the column must have a non-zero in row i
         int cnt = 1;
         for ( int j=i+1; j<nc; ++j ) if ( A[ j*ne + k ] == 0 ) ++cnt;
         if ( cnt == nc - i ) break;
       }
+      if ( k == ne ) return false;
       if ( k != i ) {
         swapColumns( i, k, A, nc, ne );
         int a = permutation[i];
@@ -105,6 +110,7 @@ class LoopUtil
         permutation[k] = a;
       }
     }
+    return true;
   }
 
   // compute cycle closure compensations
@@ -129,10 +135,16 @@ class LoopUtil
   // and
   //   E1 = A2 * C - (A2*B1) * D^-1 * F
   //
+  // the corrections DE are left unchanged if they cannot be computed
+  //
   static void correctCycles( int[] A, double[] CE, double[] WE, double[] DE, int ne, int nc )
   {
+    A = A.clone(); // the columns are permuted: the caller's matrix is used again for the other coordinates
     int[] permutation = new int[ ne ];
-    independentColumns( A, nc, ne, permutation );
+    if ( ! independentColumns( A, nc, ne, permutation ) ) {
+      TDLog.e( "loop closure: no independent branches" );
+      return;
+    }
     // print( "Incidence matrix:", A, nc, ne ); 
     // permutation[0] is the first independent column
     // permutation[1] is the second independent column
@@ -151,6 +163,10 @@ class LoopUtil
   
     // inverse of A0
     double det = computeInverse( A0, nc, nc, nc );
+    if ( det == 0 ) {
+      TDLog.e( "loop closure: singular cycle matrix" );
+      return;
+    }
     // printf( "det %.4f\n", det );
     // print( "A0 inverse:", A0, nc, nc ); 
   
@@ -191,6 +207,10 @@ class LoopUtil
     // print( "F matrix:", F, nb, 1 ); 
   
     det = computeInverse( D, nb, nb, nb );
+    if ( det == 0 ) {
+      TDLog.e( "loop closure: singular weight matrix" );
+      return;
+    }
     // printf( "det %.4f\n", det );
   
     // Eps_1 = D^-1 * E
