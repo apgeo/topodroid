@@ -166,7 +166,7 @@ public class DrawingIODropMediaOldVersionTest
   //      NO_TAG  the same without the 'D' byte: a sketch that lost 'F' and 'D' in two photo deletes
   //      NO_END  nothing: a file that ends after its last item
   //      other   that byte only, as the last byte of the file
-  private File writeSketch( int v, int bad_record, int end ) throws IOException
+  File writeSketch( int v, int bad_record, int end ) throws IOException
   {
     File file = new File( tmp.getRoot(), "Pestera Inventata-1p.tdr" );
     try ( DataOutputStream dos = new DataOutputStream( new FileOutputStream( file ) ) ) {
@@ -218,7 +218,7 @@ public class DrawingIODropMediaOldVersionTest
   private static String sketch( int v, boolean with_photo_7 ) { return sketch( v, with_photo_7, 'F' ); }
 
   // the loader reads the station names only after 'F'
-  private static String sketch( int v, boolean with_photo_7, int end )
+  static String sketch( int v, boolean with_photo_7, int end )
   {
     return "[" + line( v, "wall 3pt to 5.0 6.0" ) + ", audio 8, " + area( v, "water 3pt to 9.0 9.0" ) + ", "
          + ( with_photo_7 ? photo( v, 7 ) + ", " : "" )
@@ -296,7 +296,7 @@ public class DrawingIODropMediaOldVersionTest
 
   // the items the sketch loader gets from the file, stations after 'F' included
   // (what the loader returns is not looked at: some of the files here have no end of the items)
-  private static String load( File file ) throws Exception
+  static String load( File file ) throws Exception
   {
     ListingSurface surface = newSurface();
     DataInputStream dis = new DataInputStream( new FileInputStream( file ) );
@@ -305,7 +305,7 @@ public class DrawingIODropMediaOldVersionTest
     return surface.mItems.toString();
   }
 
-  private static int version( File file ) throws IOException
+  static int version( File file ) throws IOException
   {
     try ( DataInputStream dis = new DataInputStream( new FileInputStream( file ) ) ) {
       assertEquals( 'V', dis.read() );
