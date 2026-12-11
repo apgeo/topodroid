@@ -75,6 +75,33 @@ public class TDTextMatchTest
   }
 
   @Test
+  public void approximateMatchesOnlyWithoutExactOnes()
+  {
+    List< String > names = Arrays.asList( "Ghetarul_Mic", "Ghetarul_Mare", "Ghetaru_Vechi", "Gheatrul_Nou" );
+    // exact matches exist: the near misses are left out
+    assertEquals( Arrays.asList( "Ghetarul_Mic", "Ghetarul_Mare" ), TDTextMatch.filter( names, "ghetarul" ) );
+    // no exact match: the near misses are shown
+    assertEquals( Arrays.asList( "Ghetarul_Mic", "Ghetarul_Mare", "Gheatrul_Nou" ), TDTextMatch.filter( names, "ghetrul" ) );
+  }
+
+  @Test
+  public void numbersMustMatchExactly()
+  {
+    List< String > names = Arrays.asList( "Test2023b", "Test2024", "Test2025", "Cave_1", "Cave_12", "Cave_21" );
+    assertEquals( Arrays.asList( "Test2024" ), TDTextMatch.filter( names, "test2024" ) );
+    assertTrue( TDTextMatch.filter( names, "test2026" ).isEmpty() );
+    // a word may join the parts of a name
+    assertEquals( Arrays.asList( "Cave_1", "Cave_12" ), TDTextMatch.filter( names, "cave1" ) );
+    assertEquals( Arrays.asList( "Cave_1", "Cave_12", "Cave_21" ), TDTextMatch.filter( names, "cave 1" ) );
+  }
+
+  @Test
+  public void lettersWithoutDecomposition()
+  {
+    assertEquals( "lodz osterbro strasse", TDTextMatch.normalize( "\u0141\u00f3d\u017a \u00d8sterbro Stra\u00dfe" ) );
+  }
+
+  @Test
   public void approximateDistance()
   {
     assertEquals( 0, TDTextMatch.approxDistance( "mare", "pestera mare", 2 ) );

@@ -24,6 +24,8 @@ public class SurveyFilterTest
     assertTrue( f.isEmpty() );
     f.setText( null );
     assertTrue( f.isEmpty() );
+    f.setText( "_ - ." ); // separators only
+    assertTrue( f.isEmpty() );
   }
 
   @Test
