@@ -69,7 +69,7 @@ public class ScrapClearKeepsMediaTest
     assertEquals( 2, scrap.mCurrentStack.size() );
 
     try {
-      scrap.clearSketchItems();
+      scrap.clearSketchItems( false ); // a display reset (upstream 6.5.54 added the media flag; true is the TH2-edit clear)
     } catch ( Deleted e ) {
       fail( "clearing the sketch deleted the " + e.getMessage() + " record and file" );
     }
