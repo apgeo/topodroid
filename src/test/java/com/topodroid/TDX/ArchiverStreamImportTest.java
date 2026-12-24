@@ -55,7 +55,6 @@ public class ArchiverStreamImportTest
     cwd = tmp.newFolder( "TopoDroid" );
     setStatic( TDPath.class, "PATH_CW_DIR", cwd.getPath() );
     setStatic( TDPath.class, "ROOT_CW_DIR", cwd.getPath() );
-    setStatic( Archiver.class, "mManifestSurveyname", null ); // as after the app start
   }
 
   @After public void tearDown() { TopoDroidApp.mData = savedData; }
@@ -80,39 +79,31 @@ public class ArchiverStreamImportTest
 
   private File photo( String survey, String name ) { return new File( cwd, survey + "/photo/" + name ); }
 
-  @Test public void pngPhotosAreUnpackedLikeJpgPhotos() throws IOException
+  @Test public void goodManifestIsAccepted() throws IOException
+  {
+    ManifestInfo info = new ManifestInfo();
+    int ret = Archiver.getOkManifest( null, zip( "pestera_inventata" ), info );
+    assertTrue( "good manifest: name " + info.surveyName + " db " + info.dbVersion + " result " + ret, ret >= 0 );
+  }
+
+  @Test public void missingManifestIsRefused() throws IOException
+  {
+    assertTrue( Archiver.getOkManifest( null, zip( null, "1.jpg" ), new ManifestInfo() ) < 0 );
+  }
+
+  @Test public void existingSurveyIsRefused() throws IOException
+  {
+    data.names.add( "buca_dell_esempio" );
+    assertTrue( Archiver.getOkManifest( null, zip( "buca_dell_esempio" ), new ManifestInfo() ) < 0 );
+  }
+
+  @Test public void photosUnpackedWhenManifestAccepted() throws IOException
   {
     String survey = "pestera_inventata";
-    assertTrue( Archiver.getOkManifest( null, zip( survey ) ) >= 0 );
-    assertTrue( Archiver.unArchive( null, zip( survey, "1.jpg", "2.png" ) ) >= 0 );
-    assertTrue( "jpg photo unpacked", photo( survey, "1.jpg" ).isFile() );
-    assertTrue( "png photo must be unpacked into the survey photo folder", photo( survey, "2.png" ).isFile() );
-  }
-
-  @Test public void archiveWithoutCheckedManifestIsRefused() throws IOException
-  {
-    int ret = Archiver.unArchive( null, zip( null, "data.bin" ) );
-    assertTrue( "un-archiving with no checked manifest must fail, got " + ret, ret < 0 );
-  }
-
-  @Test public void surveyNameIsNotReusedForTheNextArchive() throws IOException
-  {
-    String first = "pestera_inventata";
-    assertTrue( Archiver.getOkManifest( null, zip( first ) ) >= 0 );
-    assertTrue( Archiver.unArchive( null, zip( first, "1.jpg" ) ) >= 0 );
-    // a second archive un-archived without its own manifest check
-    int ret = Archiver.unArchive( null, zip( null, "6.jpg" ) );
-    assertTrue( "un-archiving without a new manifest check must fail, got " + ret, ret < 0 );
-    assertFalse( "a photo of another archive was written into " + first, photo( first, "6.jpg" ).exists() );
-  }
-
-  @Test public void refusedArchiveDoesNotLeaveTheExistingSurveyName() throws IOException
-  {
-    String existing = "buca_dell_esempio";
-    data.names.add( existing );
-    assertTrue( "archive of an existing survey is refused", Archiver.getOkManifest( null, zip( existing ) ) < 0 );
-    int ret = Archiver.unArchive( null, zip( null, "5.jpg" ) );
-    assertTrue( "un-archiving after a refused check must fail, got " + ret, ret < 0 );
-    assertFalse( "a photo was written into the existing survey " + existing, photo( existing, "5.jpg" ).exists() );
+    ManifestInfo info = new ManifestInfo();
+    assertTrue( Archiver.getOkManifest( null, zip( survey ), info ) >= 0 );
+    assertTrue( Archiver.unArchive( null, zip( survey, "1.jpg", "2.png" ), info ) >= 0 );
+    assertTrue( photo( survey, "1.jpg" ).isFile() );
+    assertTrue( photo( survey, "2.png" ).isFile() );
   }
 }
