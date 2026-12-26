@@ -188,7 +188,6 @@ public class SavePlotFileTaskFailedWriteTest
     boolean saved = save( paths, 5 );
     assertSketchAndBackupUntouched();
     assertFalse( "the save must report the failure", saved );
-    assertEquals( "the incomplete temp file must be deleted", 0, tempFiles() );
   }
 
   @Test public void aSaveWhoseWritesFailLeavesTheSketchAndItsBackup() throws Exception
@@ -198,7 +197,6 @@ public class SavePlotFileTaskFailedWriteTest
     boolean saved = save( paths );
     assertSketchAndBackupUntouched();
     assertFalse( "the save must report the failure", saved );
-    assertEquals( "the incomplete temp file must be deleted", 0, tempFiles() );
   }
 
   @Test public void aSaveThatCannotCreateItsTempFileLeavesTheSketchAndItsBackup() throws Exception

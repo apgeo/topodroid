@@ -37,7 +37,7 @@ public class DrawingIORemapXSectionsVersionTest
     File tdr = fixtures.writeSketch( v, -1, 'F' );
     assertEquals( "fixture, version " + v, DrawingIODropMediaOldVersionTest.sketch( v, true, 'F' ),
                   DrawingIODropMediaOldVersionTest.load( tdr ) );
-    assertTrue( "remap result", DrawingIO.doRemapStationXSections( tdr.getPath(), new ArrayList< StationMap >(), "inv-xs-" ) );
+    assertTrue( "remap result", remap( tdr ) );
     assertEquals( "items of the remapped sketch, version " + v, items( v ),
                   DrawingIODropMediaOldVersionTest.load( tdr ) );
     assertEquals( "version in the header of the remapped file", TDVersion.VERSION_TDR,
@@ -62,7 +62,16 @@ public class DrawingIORemapXSectionsVersionTest
     File tdr = fixtures.writeSketch( TDVersion.VERSION_TDR + 1, -1, 'F' );
     byte[] before = Files.readAllBytes( tdr.toPath() );
     assertFalse( "remap of a newer sketch reported success",
-                 DrawingIO.doRemapStationXSections( tdr.getPath(), new ArrayList< StationMap >(), "inv-xs-" ) );
+                 remap( tdr ) );
     assertTrue( "file of a newer version changed", Arrays.equals( before, Files.readAllBytes( tdr.toPath() ) ) );
+  }
+
+  /** remap as SurveyWindow does: write the .tmp file, then move it over the sketch if the remap succeeded */
+  private static boolean remap( File tdr ) throws java.io.IOException
+  {
+    String tmp = tdr.getPath() + ".tmp";
+    if ( ! DrawingIO.doRemapStationXSections( tdr.getPath(), tmp, new ArrayList< StationMap >(), "inv-xs-" ) ) return false;
+    com.topodroid.util.TDFile.moveFile( tmp, tdr.getPath() );
+    return true;
   }
 }
